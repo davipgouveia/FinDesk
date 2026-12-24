@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { useCriarTarefa } from '../hooks/useTarefas';
+import { useGrupos } from '../hooks/useGrupos';
 import { hojeISO, nomeDia, somarDias } from '../lib/datas';
 import { cn } from '../lib/utils';
 import { Button } from '../components/ui/Button';
@@ -45,7 +46,8 @@ export default function Capturar() {
   const [hora, setHora] = useState('');
   const [recorrencia, setRecorrencia] = useState<Recorrencia>('nenhuma');
   const [dias, setDias] = useState<number[]>([]);
-  const [nossa, setNossa] = useState(false);
+  const [grupoId, setGrupoId] = useState<string | null>(null);
+  const { data: grupos } = useGrupos();
   const [urgente, setUrgente] = useState(false);
   const [importante, setImportante] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -72,7 +74,7 @@ export default function Capturar() {
         hora: hora || null,
         recorrencia,
         recorrencia_dias: recorrencia === 'dias_semana' ? dias : null,
-        compartilhada: nossa,
+        grupo_id: grupoId,
         urgente,
         importante,
       },
@@ -141,11 +143,25 @@ export default function Capturar() {
       </div>
 
       <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Pra quem?</p>
+        <div className="flex flex-wrap gap-2">
+          <Chip ativo={grupoId === null} onClick={() => setGrupoId(null)}>Só minha</Chip>
+          {(grupos ?? []).map((g) => (
+            <Chip key={g.id} ativo={grupoId === g.id} onClick={() => setGrupoId(g.id)}>
+              <span className="inline-flex items-center gap-1"><Users className="h-3 w-3" /> {g.nome}</span>
+            </Chip>
+          ))}
+        </div>
+        {(grupos ?? []).length === 0 && (
+          <p className="text-xs text-muted-foreground">
+            Pra dividir tarefas, cria um grupo na aba <Link to="/grupos" className="underline">Grupos</Link> e manda o código de convite.
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Detalhes (opcional)</p>
         <div className="flex flex-wrap gap-2">
-          <Chip ativo={nossa} onClick={() => setNossa(!nossa)}>
-            <span className="inline-flex items-center gap-1"><Heart className="h-3 w-3" /> Nossa (dos dois)</span>
-          </Chip>
           <Chip ativo={urgente} onClick={() => setUrgente(!urgente)}>Urgente</Chip>
           <Chip ativo={importante} onClick={() => setImportante(!importante)}>Importante</Chip>
         </div>

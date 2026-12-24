@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PartyPopper, Star } from 'lucide-react';
 import { useTarefas } from '../hooks/useTarefas';
+import { useGrupos } from '../hooks/useGrupos';
 import { useAuth } from '../contexts/AuthContext';
 import { CapturaRapida } from '../components/CapturaRapida';
 import { TarefaItem } from '../components/TarefaItem';
@@ -8,7 +9,8 @@ import { hojeISO } from '../lib/datas';
 import { cn } from '../lib/utils';
 import type { Tarefa } from '../types';
 
-type Filtro = 'todas' | 'minhas' | 'nossas';
+/** 'todas' | 'minhas' (pessoais) | id de um grupo. */
+type Filtro = string;
 
 function Secao({ titulo, tarefas, totalPrioridades }: { titulo: string; tarefas: Tarefa[]; totalPrioridades: number }) {
   if (!tarefas.length) return null;
@@ -24,14 +26,15 @@ function Secao({ titulo, tarefas, totalPrioridades }: { titulo: string; tarefas:
 
 export default function Hoje() {
   const { data: tarefas, isLoading, isError } = useTarefas();
+  const { data: gruposDoUsuario } = useGrupos();
   const { user } = useAuth();
   const [filtro, setFiltro] = useState<Filtro>('todas');
 
   const grupos = useMemo(() => {
     const hoje = hojeISO();
     const visiveis = (tarefas ?? []).filter((t) => {
-      if (filtro === 'minhas') return t.dono_id === user?.id && !t.compartilhada;
-      if (filtro === 'nossas') return t.compartilhada;
+      if (filtro === 'minhas') return t.grupo_id === null && t.dono_id === user?.id;
+      if (filtro !== 'todas') return t.grupo_id === filtro;
       return true;
     });
     const pendentes = visiveis.filter((t) => !t.feito_em);
@@ -59,18 +62,22 @@ export default function Hoje() {
 
       <CapturaRapida />
 
-      <div className="flex gap-2">
-        {(['todas', 'minhas', 'nossas'] as Filtro[]).map((f) => (
+      <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {[
+          { id: 'todas', rotulo: 'Todas' },
+          { id: 'minhas', rotulo: 'Só minhas' },
+          ...(gruposDoUsuario ?? []).map((g) => ({ id: g.id, rotulo: g.nome })),
+        ].map((f) => (
           <button
-            key={f}
+            key={f.id}
             type="button"
-            onClick={() => setFiltro(f)}
+            onClick={() => setFiltro(f.id)}
             className={cn(
-              'rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors',
-              filtro === f ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground',
+              'shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+              filtro === f.id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground',
             )}
           >
-            {f}
+            {f.rotulo}
           </button>
         ))}
       </div>

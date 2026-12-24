@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { CalendarRange, LogOut, PlusCircle, Settings, Sun } from 'lucide-react';
+import { CalendarRange, LogOut, PlusCircle, Settings, Sun, Users } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
 import packageJson from '../../../package.json';
@@ -11,6 +11,7 @@ const NAV = [
   { name: 'Hoje', href: '/hoje', icon: Sun },
   { name: 'Capturar', href: '/capturar', icon: PlusCircle },
   { name: 'Rotina', href: '/rotina', icon: CalendarRange },
+  { name: 'Grupos', href: '/grupos', icon: Users },
   { name: 'Config', href: '/configuracoes', icon: Settings },
 ];
 

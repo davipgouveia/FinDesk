@@ -1,5 +1,5 @@
-// Modelo único do app de rotina (refactor-rotina).
-// Uma tarefa é tudo que existe: sem paciente, sem médico, sem categoria obrigatória.
+// Modelo do app de rotina (refactor-rotina), com grupos estilo MyDinDin.
+// Tarefa pessoal: grupo_id null (só o dono vê). Tarefa de grupo: só membros.
 
 export type Recorrencia = 'nenhuma' | 'diaria' | 'dias_semana' | 'semanal';
 
@@ -18,8 +18,8 @@ export interface Tarefa {
   /** Eisenhower (opcional). */
   urgente: boolean;
   importante: boolean;
-  /** true = tarefa "nossa" (visível pros dois); false = só do dono. */
-  compartilhada: boolean;
+  /** null = pessoal (só o dono); preenchido = tarefa do grupo (só membros). */
+  grupo_id: string | null;
   dono_id: string;
   feito_em: string | null;
   created_at: string;
@@ -35,5 +35,30 @@ export interface NovaTarefa {
   prioridade?: boolean;
   urgente?: boolean;
   importante?: boolean;
-  compartilhada?: boolean;
+  grupo_id?: string | null;
+}
+
+export type PapelGrupo = 'dono' | 'membro';
+
+export interface Grupo {
+  id: string;
+  nome: string;
+  criado_por: string;
+  codigo_convite: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GrupoMembro {
+  grupo_id: string;
+  usuario_id: string;
+  papel: PapelGrupo;
+  nome_exibicao: string;
+  entrou_em: string;
+}
+
+/** Grupo já com os membros e o meu papel nele (pra UI). */
+export interface GrupoCompleto extends Grupo {
+  membros: GrupoMembro[];
+  meu_papel: PapelGrupo;
 }

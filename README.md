@@ -2,8 +2,10 @@
 
 > **Hoje Vai** — sem deixar pra depois: um dia de cada vez, juntos. Logo: caderneta de capa em degradê rosa→âmbar, argolas no topo e check na página (fonte em `public/logo.svg`), splash animada na abertura.
 
-App simples anti-procrastinação pra duas pessoas (Davi + Laryssa): capturar
-rápido, ver o dia, manter a rotina — sem virar sistema de trabalho.
+App simples anti-procrastinação, nasceu pro casal (Davi + Laryssa) e hoje
+tem **grupos estilo MyDinDin**: capturar rápido, ver o dia, manter a
+rotina — tarefas pessoais só tuas, tarefas de grupo só dos membros.
+Sem virar sistema de trabalho.
 
 > Nasceu como **FinDesk**, lembretes operacionais pra clínica. Ficou completo
 > demais e não foi usado. Na branch `refactor-rotina` (24/12/2026) foi
@@ -11,26 +13,41 @@ rápido, ver o dia, manter a rotina — sem virar sistema de trabalho.
 > dentro 3 telas e uma tabela só. O schema antigo está preservado em
 > `database/schema-legado-clinica.sql`.
 
-## As 3 telas
+## As telas
 
 - **Hoje** — prioridades (máx. 3, estrela), atrasadas, tarefas de hoje e sem
   data; check em 1 toque (optimistic update), adiar pra amanhã, captura
-  rápida no topo (1 campo + Enter = hoje). Filtros: todas / minhas / nossas.
+  rápida no topo (1 campo + Enter = hoje, com destino pessoal/grupo).
+  Filtros: todas / só minhas / cada grupo. Tarefa de grupo leva selo
+  com o nome do grupo (e de quem criou).
 - **Capturar** — 1 campo + chips (hoje / amanhã / em 1 semana / sem data),
   hora opcional, recorrência (todo dia / dias da semana / toda semana),
-  toggles opcionais: **nossa** (dos dois), urgente, importante.
+  destino (**só minha** ou um grupo), toggles opcionais urgente/importante.
   Regra de ouro: capturar em <5s, sem categoria obrigatória.
 - **Rotina** — visão da semana (7 dias) + recorrentes ativas; vista
   **Eisenhower** opcional (Fazer agora / Planejar / Delegar / Evitar).
+- **Grupos** — criar grupo (gera código de convite de 8 caracteres),
+  entrar com código, ver membros, copiar/trocar o código, sair,
+  remover membro e excluir grupo (dono).
 
 Ao concluir uma tarefa recorrente, a próxima ocorrência é criada sozinha.
 
 ## Modelo
 
-Tabela única `tarefas` no Supabase: título, data/hora opcionais, regra de
-recorrência simples, prioridade (top 3), urgente/importante (Eisenhower),
-`compartilhada` (tarefa "nossa") e `dono_id`, `feito_em`.
-RLS: cada um vê/edita as próprias + as compartilhadas; excluir, só o dono.
+Supabase: `tarefas` (título, data/hora opcionais, recorrência simples,
+prioridade top 3, urgente/importante, `dono_id`, `feito_em` e
+`grupo_id`), `grupos` (nome, dono, `codigo_convite`) e `grupo_membros`
+(papel dono/membro, nome de exibição).
+
+Privacidade (RLS): tarefa pessoal (`grupo_id` null) só o dono vê/edita;
+tarefa de grupo só membros daquele grupo veem/editam; excluir tarefa,
+quem criou ou o dono do grupo. Ninguém lista grupos alheios: entrar é
+só pelo código, via RPC `entrar_com_codigo` (security definer), e
+criar grupo é via RPC `criar_grupo` — sem insert direto nas tabelas de
+grupo, então ninguém se promove a dono. Dono pode remover membro,
+trocar o código e excluir o grupo (apaga as tarefas dele junto);
+membro pode sair quando quiser. O antigo campo `compartilhada`
+("nossa", visível pra qualquer conta) foi removido na migração.
 
 ## Stack
 
@@ -42,9 +59,13 @@ básico, instalável no celular).
 
 1. `npm install`
 2. Crie um projeto no [Supabase](https://supabase.com) (ou use um existente)
-   e aplique `database/schema.sql` no SQL Editor. `database/seed.sql` é
-   opcional (exemplos).
-3. Crie as duas contas (Authentication → Users, ou pela tela de cadastro do app).
+   e aplique `database/schema.sql` no SQL Editor (instalação do zero).
+   Banco que já tinha a `tarefas` antiga: aplique
+   `database/schema-grupos.sql` (migração; o editor pede confirmação de
+   operação destrutiva por causa do `drop column compartilhada` — é
+   esperado). `database/seed.sql` é opcional (exemplos).
+3. Crie as contas (Authentication → Users, ou pela tela de cadastro do app).
+   Um cria o grupo na aba Grupos e manda o código; o outro entra com ele.
 4. Copie `.env.example` pra `.env` e preencha `VITE_SUPABASE_URL` e
    `VITE_SUPABASE_ANON_KEY` (Project Settings → API).
 5. `npm run dev` e abra o endereço que o Vite mostrar.

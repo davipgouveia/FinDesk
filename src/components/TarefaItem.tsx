@@ -1,7 +1,9 @@
-import { Check, Clock, Heart, Repeat, Star, Trash2, CalendarClock } from 'lucide-react';
+import { Check, Clock, Repeat, Star, Trash2, CalendarClock, Users } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { formatarData, hojeISO, rotuloRecorrencia } from '../lib/datas';
 import { useAdiarTarefa, useAtualizarTarefa, useConcluirTarefa, useExcluirTarefa, useReabrirTarefa } from '../hooks/useTarefas';
+import { useGrupos } from '../hooks/useGrupos';
+import { useAuth } from '../contexts/AuthContext';
 import { sileo as toast } from './ui/toast/toaster';
 import type { Tarefa } from '../types';
 
@@ -18,6 +20,13 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
   const adiar = useAdiarTarefa();
   const atualizar = useAtualizarTarefa();
   const excluir = useExcluirTarefa();
+
+  const { user } = useAuth();
+  const { data: grupos } = useGrupos();
+  const grupo = tarefa.grupo_id ? grupos?.find((g) => g.id === tarefa.grupo_id) : undefined;
+  const autor = grupo?.membros.find((m) => m.usuario_id === tarefa.dono_id);
+  // RLS: exclui quem criou ou o dono do grupo.
+  const podeExcluir = tarefa.dono_id === user?.id || grupo?.meu_papel === 'dono';
 
   const feita = !!tarefa.feito_em;
   const atrasada = !feita && !!tarefa.data && tarefa.data < hojeISO();
@@ -71,9 +80,10 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
               <Repeat className="h-3 w-3" /> {recorrencia}
             </span>
           )}
-          {tarefa.compartilhada && (
+          {tarefa.grupo_id && (
             <span className="inline-flex items-center gap-0.5 text-pink-500">
-              <Heart className="h-3 w-3" /> nossa
+              <Users className="h-3 w-3" /> {grupo?.nome ?? 'grupo'}
+              {autor && tarefa.dono_id !== user?.id ? ` · ${autor.nome_exibicao}` : ''}
             </span>
           )}
           {tarefa.urgente && <span className="text-red-500">urgente</span>}
@@ -106,6 +116,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
           </button>
         </>
       )}
+      {podeExcluir && (
       <button
         type="button"
         aria-label="Excluir tarefa"
@@ -115,6 +126,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
       >
         <Trash2 className="h-4 w-4" />
       </button>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
--- Seed opcional do Rotina a dois: algumas tarefas de exemplo.
+-- Seed opcional do Hoje Vai: algumas tarefas pessoais de exemplo.
 -- Rode DEPOIS de criar as contas no Auth e aplicar schema.sql.
 -- Usa o primeiro usuário de auth.users como dono (ajuste se precisar).
 -- O seed antigo da clínica está em seed-legado-clinica.sql.
@@ -18,6 +18,6 @@ BEGIN
     ('Exemplo: tarefa de hoje', current_date, false, false, v_user_id),
     ('Exemplo: sem data (caixa de entrada)', null, false, false, v_user_id);
 
-  insert into tarefas (titulo, data, hora, recorrencia, recorrencia_dias, compartilhada, dono_id) values
-    ('Exemplo: devocional a dois', current_date, '20:00', 'dias_semana', array[1], true, v_user_id);
+  insert into tarefas (titulo, data, hora, recorrencia, recorrencia_dias, dono_id) values
+    ('Exemplo: devocional semanal', current_date, '20:00', 'dias_semana', array[1], v_user_id);
 END $$;

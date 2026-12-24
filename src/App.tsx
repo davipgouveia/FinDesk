@@ -17,6 +17,7 @@ import RedefinirSenha from './pages/RedefinirSenha';
 import Hoje from './pages/Hoje';
 import Capturar from './pages/Capturar';
 import Rotina from './pages/Rotina';
+import Grupos from './pages/Grupos';
 import Configuracoes from './pages/Configuracoes';
 import NotFound from './pages/NotFound';
 import { ThemeToggleFloat } from './components/ui/ThemeToggleFloat';
@@ -54,6 +55,7 @@ function App() {
               <Route path="hoje" element={<Hoje />} />
               <Route path="capturar" element={<Capturar />} />
               <Route path="rotina" element={<Rotina />} />
+              <Route path="grupos" element={<Grupos />} />
               <Route path="configuracoes" element={<Configuracoes />} />
               {/* Rotas legadas do FinDesk clínica */}
               <Route path="dashboard" element={<Navigate to="/hoje" replace />} />
