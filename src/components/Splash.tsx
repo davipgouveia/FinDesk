@@ -34,7 +34,7 @@ export function Splash() {
       <Logo size={128} animado className="splash-logo drop-shadow-[0_16px_40px_rgba(236,72,153,0.35)]" />
       <div className="splash-nome text-center">
         <NomeApp className="text-3xl text-white" />
-        <p className="mt-1 text-sm text-slate-400">Um dia de cada vez, juntos 💛</p>
+        <p className="mt-1 text-sm text-slate-400">Um dia de cada vez, juntos — hoje vai 💛</p>
       </div>
     </div>
   );

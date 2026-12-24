@@ -57,7 +57,7 @@ export default function RedefinirSenha() {
             Redefina sua Senha
           </h2>
           <p className="mt-2 text-center text-sm text-slate-600 dark:text-slate-400">
-            Digite a nova senha que deseja usar para acessar o Feito a Dois.
+            Digite a nova senha que deseja usar para acessar o Hoje Vai.
           </p>
         </div>
 

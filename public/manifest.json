@@ -1,11 +1,11 @@
 {
-  "name": "Feito a Dois",
-  "short_name": "Feito a Dois",
+  "name": "Hoje Vai",
+  "short_name": "Hoje Vai",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "description": "Um dia de cada vez, juntos — tarefas e rotina simples pra dois",
+  "description": "Um dia de cada vez, juntos — hoje vai. Tarefas e rotina simples pra dois",
   "icons": [
     {
       "src": "/icon-192.png",

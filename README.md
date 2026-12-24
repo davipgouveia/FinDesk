@@ -1,6 +1,6 @@
-# Feito a Dois 💛 (ex-FinDesk)
+# Hoje Vai 💛 (ex-FinDesk)
 
-> **Feito a Dois** — porque a graça é essa: tirar da lista, juntos. Logo: caderneta de capa em degradê rosa→âmbar, argolas no topo e check na página (fonte em `public/logo.svg`), splash animada na abertura.
+> **Hoje Vai** — sem deixar pra depois: um dia de cada vez, juntos. Logo: caderneta de capa em degradê rosa→âmbar, argolas no topo e check na página (fonte em `public/logo.svg`), splash animada na abertura.
 
 App simples anti-procrastinação pra duas pessoas (Davi + Laryssa): capturar
 rápido, ver o dia, manter a rotina — sem virar sistema de trabalho.

@@ -5,7 +5,7 @@ interface LogoProps {
   className?: string;
 }
 
-/** Logo do Feito a Dois: caderneta de capa em degradê rosa→âmbar, argolas
+/** Logo do Hoje Vai: caderneta de capa em degradê rosa→âmbar, argolas
  *  no topo e página creme com lista e check. Fonte: public/logo.svg. */
 export function Logo({ size = 40, animado = false, className }: LogoProps) {
   return (
@@ -15,7 +15,7 @@ export function Logo({ size = 40, animado = false, className }: LogoProps) {
       viewBox="0 0 512 512"
       className={className}
       role="img"
-      aria-label="Feito a Dois"
+      aria-label="Hoje Vai"
     >
       <defs>
         <linearGradient id="feito-grad" x1="0" y1="0" x2="1" y2="1">
@@ -57,7 +57,7 @@ export function Logo({ size = 40, animado = false, className }: LogoProps) {
 export function NomeApp({ className = '' }: { className?: string }) {
   return (
     <span className={`font-bold tracking-tight ${className}`}>
-      Feito <span className="bg-gradient-to-r from-pink-500 to-amber-500 bg-clip-text text-transparent">a Dois</span>
+      Hoje <span className="bg-gradient-to-r from-pink-500 to-amber-500 bg-clip-text text-transparent">Vai</span>
     </span>
   );
 }
