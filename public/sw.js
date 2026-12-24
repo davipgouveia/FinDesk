@@ -6,9 +6,9 @@
    - Cross-origin (Supabase): nunca cacheia — dados sempre da rede.
    Versão nova: skipWaiting + clients.claim; o main.tsx recarrega 1x
    quando o controlador troca, então a atualização entra sozinha.
-   Web Push ainda NÃO está aqui: exige chaves VAPID + Edge Function/cron
-   no Supabase pra disparar com o app fechado — Fase 2, ver README. */
-const CACHE = 'hoje-vai-v2';
+   Web Push: recebe da Edge Function `enviar-push` (VAPID) e o clique
+   abre/foca o app na tela da tarefa. */
+const CACHE = 'hoje-vai-v3';
 const SHELL = [
   '/',
   '/manifest.json',
@@ -86,5 +86,50 @@ self.addEventListener('fetch', (event) => {
         .catch(() => cached);
       return cached || rede;
     }),
+  );
+});
+
+// ---- Web Push ----
+self.addEventListener('push', (event) => {
+  let dados = {};
+  try { dados = event.data ? event.data.json() : {}; } catch { dados = { corpo: event.data && event.data.text() }; }
+  const titulo = dados.titulo || 'Hoje Vai 💛';
+  event.waitUntil(
+    self.registration.showNotification(titulo, {
+      body: dados.corpo || 'Um passo de cada vez.',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: dados.tag || 'hoje-vai',
+      data: { url: dados.url || '/hoje' },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/hoje';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
+      for (const janela of janelas) {
+        if ('focus' in janela) {
+          if ('navigate' in janela) janela.navigate(url).catch(() => {});
+          return janela.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});
+
+// Subscription trocou (navegador renovou): tenta reassinar com a
+// mesma chave; o app regrava no banco na próxima abertura/ativação.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const chave = event.oldSubscription && event.oldSubscription.options
+    ? event.oldSubscription.options.applicationServerKey
+    : null;
+  if (!chave) return;
+  event.waitUntil(
+    self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave })
+      .catch(() => {}),
   );
 });

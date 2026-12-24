@@ -16,19 +16,28 @@ Sem virar sistema de trabalho.
 ## As telas
 
 - **Hoje** — prioridades (máx. 3, estrela), atrasadas, tarefas de hoje e sem
-  data; check em 1 toque (optimistic update), adiar pra amanhã, captura
-  rápida no topo (1 campo + Enter = hoje, com destino pessoal/grupo).
+  data; check em 1 toque (optimistic update), adiar com um toque
+  (+1h / amanhã / segunda, com contador de adiamentos), captura rápida
+  no topo com **texto natural** ("academia amanhã 7h" — mostra o que
+  entendeu antes de salvar), **streak** 🔥 de dias seguidos, avisos de
+  **cutucada** 👀 e mural do grupo ao filtrar por ele.
   Filtros: todas / só minhas / cada grupo. Tarefa de grupo leva selo
-  com o nome do grupo (e de quem criou).
+  com o nome do grupo (e de quem criou), botão de cutucar os outros
+  membros (anti-spam: 1 por tarefa a cada 4h) e, ao concluir, os
+  outros podem reagir ❤️. **Foto na tarefa é opcional** (câmera no
+  item; miniatura na lista, toque amplia) — nunca obrigatória.
 - **Capturar** — 1 campo + chips (hoje / amanhã / em 1 semana / sem data),
   hora opcional, recorrência (todo dia / dias da semana / toda semana),
   destino (**só minha** ou um grupo), toggles opcionais urgente/importante.
   Regra de ouro: capturar em <5s, sem categoria obrigatória.
 - **Rotina** — visão da semana (7 dias) + recorrentes ativas; vista
-  **Eisenhower** opcional (Fazer agora / Planejar / Delegar / Evitar).
+  **Eisenhower** opcional (Fazer agora / Planejar / Delegar / Evitar) e
+  **modelos de rotina**: salva as pendentes de hoje como modelo
+  (pessoal ou de grupo) e aplica pra hoje/amanhã com um toque.
 - **Grupos** — criar grupo (gera código de convite de 8 caracteres),
   entrar com código, ver membros, copiar/trocar o código, sair,
-  remover membro e excluir grupo (dono).
+  remover membro e excluir grupo (dono). Cada grupo tem um
+  **muralzinho**: recado fixo editável por qualquer membro.
 
 Ao concluir uma tarefa recorrente, a próxima ocorrência é criada sozinha.
 
@@ -91,17 +100,36 @@ Atualização: versão nova entra sozinha (o SW troca e a página
 recarrega uma vez); HTML é network-first, então não fica preso em
 versão velha.
 
-## Lembretes e o que falta (Fase 2)
+## Push e Fase 2 (24/12/2026)
 
-Hoje o lembrete é **local**: com o app aberto/instalado e permissão de
-notificação ativada (Configurações), avisa na hora marcada das tarefas.
+Aprovado pelo Davi: "pode aplicar tudo — a foto não precisa ser
+obrigatória". Implementado: Web Push, cutucada, streak, adiar com
+contador, captura natural em PT-BR (parser próprio, testes em
+`npm run test:captura`), modelos de rotina, foto opcional
+(bucket privado `fotos-tarefas`, compressão no cliente, policies por
+dono/grupo), mural do grupo e reação ❤️ ao concluir.
 
-**TODO — Web Push de verdade** (app fechado): gerar chaves VAPID, guardar a
-subscription de cada aparelho numa tabela `push_subscriptions`, e uma Edge
-Function no Supabase + cron (pg_cron) disparando: resumo da manhã
-("hoje tu tem 3 coisas") e lembrete na hora marcada. Não foi feito nesta
-refatoração porque exige chaves/infra que precisam ser validadas no projeto
-Supabase real.
+### Ordem pra ligar tudo
 
-Outras ideias só se o uso pedir: templates de rotina (manhã/noite), revisão
-de domingo, streak simples. Nada de gamificação pesada.
+1. **Banco:** colar `database/schema-fase2.sql` inteiro no SQL Editor
+   do projeto Findesk e rodar. É idempotente e **sem drops** — não
+   deve pedir confirmação destrutiva. Cria tabelas
+   (`push_subscriptions`, `push_avisos`, `cutucadas`, `reacoes`,
+   `modelos`, `modelo_itens`), colunas novas, RPCs (`cutucar`,
+   `atualizar_recado`), RLS e o bucket privado de fotos.
+2. **Chaves VAPID:** rodar `npm run gerar:vapid` uma vez. A pública
+   vai em `VITE_VAPID_PUBLIC_KEY` (Vercel + `.env` local); a privada
+   vai **só** como secret da Edge Function — nunca no repo/front.
+3. **Edge Function:** publicar `supabase/functions/enviar-push/`
+   (`supabase functions deploy enviar-push` ou colar no painel) e
+   definir os secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+   `VAPID_SUBJECT` (`mailto:...`) e `PUSH_CRON_SECRET` (aleatório).
+4. **Cron:** seguir `supabase/cron.sql` (pg_cron + pg_net): lembretes
+   a cada minuto e resumo às 07:00 BRT (10:00 UTC), mandando o
+   header `x-cron-secret`.
+5. **Deploy do front** com `VITE_VAPID_PUBLIC_KEY` — aí cada aparelho
+   ativa em Configurações (ou no card da tela Hoje). No iPhone, push
+   só com o app instalado na tela de início.
+
+Sem os passos 2–4, o app funciona igual: cutucada/reação aparecem
+dentro do app e o lembrete local (app aberto) continua valendo.

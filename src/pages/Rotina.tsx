@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Repeat } from 'lucide-react';
 import { useTarefas } from '../hooks/useTarefas';
 import { TarefaItem } from '../components/TarefaItem';
+import { ModelosRotina } from '../components/ModelosRotina';
 import { formatarData, hojeISO, somarDias } from '../lib/datas';
 import { cn } from '../lib/utils';
 import type { Tarefa } from '../types';
@@ -91,6 +92,8 @@ export default function Rotina() {
           )}
         </>
       )}
+
+      <ModelosRotina />
 
       {visao === 'eisenhower' && (
         <div className="grid gap-4 sm:grid-cols-2">

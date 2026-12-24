@@ -4,6 +4,7 @@ import { useTarefas } from '../hooks/useTarefas';
 import { useGrupos } from '../hooks/useGrupos';
 import { useAuth } from '../contexts/AuthContext';
 import { CapturaRapida } from '../components/CapturaRapida';
+import { AvisosCutucadas, CardAtivarPush, MuralGrupo, StreakBadge } from '../components/Fase2Cards';
 import { TarefaItem } from '../components/TarefaItem';
 import { hojeISO } from '../lib/datas';
 import { cn } from '../lib/utils';
@@ -60,7 +61,14 @@ export default function Hoje() {
         </p>
       </div>
 
+      <StreakBadge />
+      <AvisosCutucadas />
+      <CardAtivarPush />
       <CapturaRapida />
+      {(() => {
+        const g = (gruposDoUsuario ?? []).find((x) => x.id === filtro);
+        return g ? <MuralGrupo grupo={g} /> : null;
+      })()}
 
       <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {[
@@ -73,7 +81,7 @@ export default function Hoje() {
             type="button"
             onClick={() => setFiltro(f.id)}
             className={cn(
-              'shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+              'flex min-h-11 shrink-0 items-center rounded-full px-3 text-xs font-medium transition-colors',
               filtro === f.id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground',
             )}
           >

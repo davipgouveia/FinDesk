@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users } from 'lucide-react';
+import { Sparkles, Users } from 'lucide-react';
 import { useCriarTarefa } from '../hooks/useTarefas';
 import { useGrupos } from '../hooks/useGrupos';
 import { hojeISO, nomeDia, somarDias } from '../lib/datas';
+import { interpretarCaptura } from '../lib/capturaNatural.ts';
 import { cn } from '../lib/utils';
 import { Button } from '../components/ui/Button';
 import { sileo as toast } from '../components/ui/toast/toaster';
@@ -31,7 +32,7 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
       type="button"
       onClick={onClick}
       className={cn(
-        'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+        'flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors',
         ativo ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground',
       )}
     >
@@ -47,13 +48,34 @@ export default function Capturar() {
   const [recorrencia, setRecorrencia] = useState<Recorrencia>('nenhuma');
   const [dias, setDias] = useState<number[]>([]);
   const [grupoId, setGrupoId] = useState<string | null>(null);
+  const [dataEspecifica, setDataEspecifica] = useState<string | null>(null);
   const { data: grupos } = useGrupos();
   const [urgente, setUrgente] = useState(false);
   const [importante, setImportante] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const criar = useCriarTarefa();
 
+  const entendido = useMemo(
+    () => (titulo.trim() ? interpretarCaptura(titulo) : null),
+    [titulo],
+  );
+
+  /** Aplica o que o parser entendeu nos chips (continua editável). */
+  const aplicarEntendido = () => {
+    if (!entendido?.resumo) return;
+    setTitulo(entendido.titulo);
+    if (entendido.data) {
+      if (entendido.data === hojeISO()) { setQuando('hoje'); setDataEspecifica(null); }
+      else if (entendido.data === somarDias(hojeISO(), 1)) { setQuando('amanha'); setDataEspecifica(null); }
+      else { setDataEspecifica(entendido.data); }
+    }
+    if (entendido.hora) setHora(entendido.hora);
+    setRecorrencia(entendido.recorrencia);
+    if (entendido.recorrencia_dias) setDias(entendido.recorrencia_dias);
+  };
+
   const dataDe = (): string | null => {
+    if (dataEspecifica) return dataEspecifica;
     if (quando === 'hoje') return hojeISO();
     if (quando === 'amanha') return somarDias(hojeISO(), 1);
     if (quando === 'semana') return somarDias(hojeISO(), 7);
@@ -100,21 +122,41 @@ export default function Capturar() {
         value={titulo}
         onChange={(e) => setTitulo(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && salvar()}
-        placeholder="O que precisa ser feito?"
+        placeholder="O que precisa ser feito? Ex.: pagar conta sexta"
         className="w-full rounded-2xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl px-4 py-4 text-base outline-none placeholder:text-muted-foreground shadow-sm focus:ring-2 focus:ring-ring"
       />
+
+      {entendido?.resumo && (
+        <button
+          type="button"
+          onClick={aplicarEntendido}
+          className="flex min-h-11 w-full items-center gap-1.5 rounded-2xl bg-amber-400/10 px-4 text-left text-sm text-muted-foreground"
+        >
+          <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
+          <span>
+            Entendi: <strong className="text-foreground">{entendido.titulo}</strong> · {entendido.resumo}
+            {' '}— toca pra aplicar (dá pra ajustar nos chips depois)
+          </span>
+        </button>
+      )}
+      {dataEspecifica && (
+        <p className="text-xs text-muted-foreground">
+          Data escolhida: <strong className="text-foreground">{dataEspecifica.split('-').reverse().join('/')}</strong>
+          {' '}(toca num chip de “Quando” pra trocar)
+        </p>
+      )}
 
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quando</p>
         <div className="flex flex-wrap items-center gap-2">
           {CHIPS_QUANDO.map((c) => (
-            <Chip key={c.id} ativo={quando === c.id} onClick={() => setQuando(c.id)}>{c.rotulo}</Chip>
+            <Chip key={c.id} ativo={!dataEspecifica && quando === c.id} onClick={() => { setQuando(c.id); setDataEspecifica(null); }}>{c.rotulo}</Chip>
           ))}
           <input
             type="time"
             value={hora}
             onChange={(e) => setHora(e.target.value)}
-            className="rounded-full bg-secondary px-3 py-1.5 text-xs text-foreground outline-none"
+            className="min-h-11 rounded-full bg-secondary px-3 text-base text-foreground outline-none"
             aria-label="Hora (opcional)"
           />
         </div>

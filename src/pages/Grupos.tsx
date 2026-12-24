@@ -12,6 +12,7 @@ import {
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
+import { MuralGrupo } from '../components/Fase2Cards';
 import { sileo as toast } from '../components/ui/toast/toaster';
 import type { GrupoCompleto } from '../types';
 
@@ -194,6 +195,7 @@ export default function Grupos() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
+            <MuralGrupo grupo={grupo} />
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-muted-foreground">Convite:</span>
               <code className="rounded-lg bg-secondary px-2 py-1 text-sm font-semibold tracking-widest">
