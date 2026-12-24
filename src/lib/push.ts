@@ -1,0 +1,87 @@
+import { supabase } from './supabase';
+
+/**
+ * Web Push (app fechado): subscription do aparelho salva em
+ * push_subscriptions; o envio é da Edge Function `enviar-push`
+ * (ver supabase/functions/ e README — precisa das chaves VAPID
+ * geradas com `npm run gerar:vapid`, pública em VITE_VAPID_PUBLIC_KEY
+ * e privada SÓ como secret da função, nunca no repo).
+ */
+export const vapidPublica = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || '';
+
+export function pushSuportado(): boolean {
+  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+
+function chaveParaBytes(base64url: string): Uint8Array {
+  const pad = '='.repeat((4 - (base64url.length % 4)) % 4);
+  const base64 = (base64url + pad).replace(/-/g, '+').replace(/_/g, '/');
+  const bruto = atob(base64);
+  return Uint8Array.from(bruto, (c) => c.charCodeAt(0));
+}
+
+export type EstadoPush = 'indisponivel' | 'sem-chave' | 'negado' | 'desativado' | 'ativado';
+
+export async function estadoPush(): Promise<EstadoPush> {
+  if (!pushSuportado()) return 'indisponivel';
+  if (!vapidPublica) return 'sem-chave';
+  if (Notification.permission === 'denied') return 'negado';
+  const registro = await navigator.serviceWorker.getRegistration().catch(() => undefined);
+  const sub = await registro?.pushManager.getSubscription().catch(() => null);
+  return sub ? 'ativado' : 'desativado';
+}
+
+/** Pede permissão (chamar só de um clique, com explicação na tela) e assina. */
+export async function ativarPush(): Promise<void> {
+  if (!pushSuportado()) throw new Error('Este aparelho/navegador não suporta push.');
+  if (!vapidPublica) throw new Error('Chave VAPID pública não configurada (VITE_VAPID_PUBLIC_KEY).');
+  const permissao = await Notification.requestPermission();
+  if (permissao !== 'granted') throw new Error('Permissão de notificação negada.');
+  const registro = await navigator.serviceWorker.ready;
+  const sub =
+    (await registro.pushManager.getSubscription()) ??
+    (await registro.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: chaveParaBytes(vapidPublica) as BufferSource,
+    }));
+  const json = sub.toJSON();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) throw new Error('Usuário não autenticado');
+  const { error } = await supabase.from('push_subscriptions').upsert(
+    {
+      usuario_id: userData.user.id,
+      endpoint: sub.endpoint,
+      p256dh: json.keys?.p256dh ?? '',
+      auth: json.keys?.auth ?? '',
+      user_agent: navigator.userAgent.slice(0, 200),
+    },
+    { onConflict: 'endpoint' },
+  );
+  if (error) throw error;
+}
+
+export async function desativarPush(): Promise<void> {
+  const registro = await navigator.serviceWorker.getRegistration().catch(() => undefined);
+  const sub = await registro?.pushManager.getSubscription().catch(() => null);
+  if (sub) {
+    await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+    await sub.unsubscribe().catch(() => {});
+  }
+}
+
+/**
+ * Avisa a Edge Function de um evento (cutucada/reação) pra ela
+ * disparar o push pros outros. Falha em silêncio: sem push, o
+ * aviso continua aparecendo dentro do app.
+ */
+export async function avisarPushEvento(
+  tipo: 'cutucada' | 'reacao',
+  ids: string[],
+): Promise<void> {
+  if (!ids.length) return;
+  try {
+    await supabase.functions.invoke('enviar-push', { body: { tipo, ids } });
+  } catch {
+    /* push é bônus; o registro no banco já garante o aviso no app */
+  }
+}

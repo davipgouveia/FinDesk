@@ -47,7 +47,12 @@ export const api = {
    * (mesma regra, próxima data) — rotina não depende de lembrar de recriar.
    */
   async concluirTarefa(tarefa: Tarefa): Promise<{ proxima: Tarefa | null }> {
-    await api.atualizarTarefa(tarefa.id, { feito_em: new Date().toISOString(), prioridade: false });
+    const { data: userData } = await supabase.auth.getUser();
+    await api.atualizarTarefa(tarefa.id, {
+      feito_em: new Date().toISOString(),
+      prioridade: false,
+      concluida_por: userData.user?.id ?? null,
+    });
     const proximaData = proximaOcorrencia(tarefa);
     if (!proximaData) return { proxima: null };
     const proxima = await api.criarTarefa({
@@ -64,12 +69,35 @@ export const api = {
   },
 
   async reabrirTarefa(id: string): Promise<Tarefa> {
-    return api.atualizarTarefa(id, { feito_em: null });
+    return api.atualizarTarefa(id, { feito_em: null, concluida_por: null });
   },
 
-  /** Adia pra amanhã (a partir de hoje, mesmo se estava atrasada). */
-  async adiarParaAmanha(id: string): Promise<Tarefa> {
-    return api.atualizarTarefa(id, { data: somarDias(hojeISO(), 1) });
+  /** Adia com um toque e soma no contador de adiamentos. */
+  async adiarTarefa(tarefa: Tarefa, destino: 'amanha' | 'mais1h' | 'segunda'): Promise<Tarefa> {
+    const hoje = hojeISO();
+    let data = tarefa.data;
+    let hora = tarefa.hora;
+    if (destino === 'amanha') {
+      data = somarDias(hoje, 1);
+    } else if (destino === 'segunda') {
+      // Próxima segunda (se hoje é segunda, vai pra da semana que vem).
+      const [y, m, d] = hoje.split('-').map(Number);
+      const diff = ((8 - new Date(y, m - 1, d).getDay()) % 7) || 7;
+      data = somarDias(hoje, diff);
+    } else {
+      // +1h: a partir da hora marcada (ou de agora), virando o dia se passar da meia-noite.
+      const base = tarefa.hora && tarefa.data === hoje
+        ? new Date(`${hoje}T${tarefa.hora.slice(0, 5)}:00`)
+        : new Date();
+      base.setHours(base.getHours() + 1, base.getMinutes(), 0, 0);
+      data = hojeISO(base);
+      hora = `${String(base.getHours()).padStart(2, '0')}:${String(base.getMinutes()).padStart(2, '0')}:00`;
+    }
+    return api.atualizarTarefa(tarefa.id, {
+      data,
+      hora,
+      adiamentos: (tarefa.adiamentos ?? 0) + 1,
+    });
   },
 
   async excluirTarefa(id: string): Promise<void> {

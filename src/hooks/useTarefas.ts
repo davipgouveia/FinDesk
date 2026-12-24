@@ -51,11 +51,22 @@ export function useReabrirTarefa() {
   );
 }
 
+export type DestinoAdiar = 'amanha' | 'mais1h' | 'segunda';
+
 export function useAdiarTarefa() {
   return useMutacaoTarefa(
-    (t: Tarefa) => api.adiarParaAmanha(t.id),
-    (lista, t) =>
-      lista.map((x) => (x.id === t.id ? { ...x, data: somarDias(hojeISO(), 1) } : x)),
+    ({ tarefa, destino }: { tarefa: Tarefa; destino: DestinoAdiar }) =>
+      api.adiarTarefa(tarefa, destino),
+    (lista, { tarefa, destino }) =>
+      lista.map((x) =>
+        x.id === tarefa.id
+          ? {
+              ...x,
+              data: destino === 'amanha' ? somarDias(hojeISO(), 1) : x.data,
+              adiamentos: (x.adiamentos ?? 0) + 1,
+            }
+          : x,
+      ),
   );
 }
 

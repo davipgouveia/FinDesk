@@ -22,6 +22,12 @@ export interface Tarefa {
   grupo_id: string | null;
   dono_id: string;
   feito_em: string | null;
+  /** Quantas vezes foi adiada (vergonha produtiva, com carinho). */
+  adiamentos: number;
+  /** Foto OPCIONAL no Storage (bucket fotos-tarefas) ou null. */
+  foto_path: string | null;
+  /** Quem concluiu (pode ser outro membro do grupo). */
+  concluida_por: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -45,6 +51,10 @@ export interface Grupo {
   nome: string;
   criado_por: string;
   codigo_convite: string;
+  /** Muralzinho: recado fixo do grupo (editável por membros). */
+  recado: string | null;
+  recado_por: string | null;
+  recado_em: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -61,4 +71,44 @@ export interface GrupoMembro {
 export interface GrupoCompleto extends Grupo {
   membros: GrupoMembro[];
   meu_papel: PapelGrupo;
+}
+
+export interface Cutucada {
+  id: string;
+  tarefa_id: string;
+  grupo_id: string;
+  de_id: string;
+  para_id: string;
+  lida_em: string | null;
+  created_at: string;
+}
+
+export interface Reacao {
+  id: string;
+  tarefa_id: string;
+  usuario_id: string;
+  emoji: string;
+  created_at: string;
+}
+
+export interface ModeloItem {
+  id: string;
+  modelo_id: string;
+  titulo: string;
+  hora: string | null;
+  recorrencia: Recorrencia;
+  recorrencia_dias: number[] | null;
+  urgente: boolean;
+  importante: boolean;
+  ordem: number;
+}
+
+export interface Modelo {
+  id: string;
+  nome: string;
+  dono_id: string;
+  grupo_id: string | null;
+  created_at: string;
+  updated_at: string;
+  itens: ModeloItem[];
 }
