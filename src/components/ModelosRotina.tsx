@@ -10,7 +10,7 @@ import { sileo as toast } from './ui/toast/toaster';
 import type { Modelo } from '../types';
 
 const cardCls =
-  'rounded-2xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl p-4 shadow-sm';
+  'rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl p-4 shadow-sm';
 
 /**
  * Modelos de rotina: salva as tarefas pendentes de hoje (pessoais ou

@@ -27,14 +27,14 @@ export function Splash() {
   return (
     <div
       aria-hidden
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center gap-5 bg-slate-950 transition-opacity duration-300 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center gap-5 bg-[#0a0f1e] transition-opacity duration-300 ${
         saindo ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
       <Logo size={128} animado className="splash-logo drop-shadow-[0_16px_40px_rgba(236,72,153,0.35)]" />
       <div className="splash-nome text-center">
-        <NomeApp className="text-3xl text-white" />
-        <p className="mt-1 text-sm text-slate-400">Um dia de cada vez, juntos — hoje vai 💛</p>
+        <NomeApp className="text-4xl text-white" />
+        <p className="mt-2 text-sm tracking-wide text-slate-400">Um dia de cada vez, juntos — hoje vai 💛</p>
       </div>
     </div>
   );

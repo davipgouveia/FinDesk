@@ -24,8 +24,8 @@ export const AppLayout = () => {
   return (
     <div className="flex min-h-tela bg-background text-foreground transition-colors">
       {/* Sidebar - desktop */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-50 w-64 border-r bg-card flex-col">
-        <div className="flex h-16 items-center px-6 border-b">
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-50 w-64 border-r border-border/50 bg-card/40 backdrop-blur-xl flex-col">
+        <div className="flex h-20 items-center px-6 border-b border-border/50">
           <span className="flex items-center gap-2.5"><Logo size={32} /><NomeApp className="text-lg" /></span>
         </div>
 
@@ -38,9 +38,9 @@ export const AppLayout = () => {
                   key={item.href}
                   to={item.href}
                   className={cn(
-                    'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                    'flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                     isActive
-                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      ? 'bg-secondary/80 text-foreground'
                       : 'text-muted-foreground hover:bg-secondary hover:text-secondary-foreground',
                   )}
                 >
@@ -52,7 +52,7 @@ export const AppLayout = () => {
           </nav>
         </div>
 
-        <div className="border-t p-4 flex flex-col gap-2">
+        <div className="border-t border-border/50 p-4 flex flex-col gap-2">
           <div className="px-3 py-2 text-xs text-muted-foreground font-medium truncate">{user?.email}</div>
           <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={signOut}>
             <LogOut className="mr-3 h-4 w-4" />
@@ -66,22 +66,22 @@ export const AppLayout = () => {
 
       {/* Conteúdo */}
       <main className="flex-1 flex flex-col min-w-0 lg:pl-64">
-        <header className="sticky top-0 z-30 flex min-h-16 shrink-0 items-center pt-safe border-b border-white/20 dark:border-white/10 bg-white/70 dark:bg-black/70 backdrop-blur-xl px-4 lg:px-6 shadow-sm">
+        <header className="sticky top-0 z-30 flex min-h-16 shrink-0 items-center pt-safe border-b border-border/40 bg-background/70 backdrop-blur-xl px-5 lg:px-8">
           <span className="flex items-center gap-2 lg:hidden">
             <Logo size={28} /><NomeApp className="text-lg" />
           </span>
-          <h1 className="hidden text-xl font-semibold tracking-tight capitalize lg:block">
+          <h1 className="hidden font-serif text-2xl font-medium tracking-tight capitalize lg:block">
             {NAV.find((n) => location.pathname.startsWith(n.href))?.name ?? 'Hoje'}
           </h1>
         </header>
 
-        <div className="p-4 sm:p-6 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-6">
+        <div className="px-5 py-6 sm:p-8 pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-10">
           <Outlet />
         </div>
       </main>
 
       {/* Barra inferior - mobile */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/80 dark:bg-black/80 backdrop-blur-xl border-t border-white/20 dark:border-white/10 px-2 pb-safe shadow-[0_-4px_24px_rgba(0,0,0,0.05)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.4)] transition-colors">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-background/80 backdrop-blur-xl border-t border-border/40 px-2 pb-safe transition-colors">
         <nav className="flex items-center justify-around h-16">
           {NAV.map((item) => {
             const isActive = location.pathname.startsWith(item.href);
@@ -91,11 +91,11 @@ export const AppLayout = () => {
                 to={item.href}
                 className={cn(
                   'flex flex-col items-center justify-center w-full h-full gap-1 transition-colors relative',
-                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+                  isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {isActive && (
-                  <span className="absolute top-0 w-8 h-1 bg-primary rounded-b-full shadow-[0_4px_12px_theme(colors.primary.DEFAULT)]" />
+                  <span className="absolute top-0 h-[3px] w-8 rounded-b-full bg-marca" />
                 )}
                 <item.icon className={cn('h-5 w-5 mt-1 transition-transform', isActive && 'scale-110')} />
                 <span className="text-[10px] font-medium tracking-wide">{item.name}</span>

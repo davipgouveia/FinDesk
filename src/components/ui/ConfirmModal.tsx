@@ -39,7 +39,7 @@ export function ConfirmModal({
   };
 
   const getConfirmClass = () => {
-    if (type === 'success') return 'bg-emerald-600 hover:bg-emerald-700 text-white';
+    if (type === 'success') return 'bg-marca text-white hover:opacity-95';
     return '';
   };
 
@@ -47,7 +47,7 @@ export function ConfirmModal({
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="max-w-sm">
       <div className="flex flex-col items-center text-center">
         {getIcon()}
-        <h3 className="text-xl font-bold mb-2">{title}</h3>
+        <h3 className="mb-2 font-serif text-2xl font-medium">{title}</h3>
         <p className="text-muted-foreground text-sm mb-6">{description}</p>
         
         <div className="flex flex-col sm:flex-row gap-3 w-full">

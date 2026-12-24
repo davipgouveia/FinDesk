@@ -56,8 +56,8 @@ export function Logo({ size = 40, animado = false, className }: LogoProps) {
 
 export function NomeApp({ className = '' }: { className?: string }) {
   return (
-    <span className={`font-bold tracking-tight ${className}`}>
-      Hoje <span className="bg-gradient-to-r from-pink-500 to-amber-500 bg-clip-text text-transparent">Vai</span>
+    <span className={`font-serif font-semibold tracking-tight ${className}`}>
+      Hoje <span className="text-marca">Vai</span>
     </span>
   );
 }

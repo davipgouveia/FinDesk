@@ -11,7 +11,7 @@ import { sileo as toast } from './ui/toast/toaster';
 import type { GrupoCompleto } from '../types';
 
 const cardCls =
-  'rounded-2xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl p-4 shadow-sm';
+  'rounded-2xl border border-border/50 bg-card/45 backdrop-blur-xl p-5';
 
 /** 🔥 Sequência de dias com pelo menos uma tarefa feita. */
 export function StreakBadge() {
@@ -21,7 +21,7 @@ export function StreakBadge() {
   if (atual === 0 && recorde === 0) return null;
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-      <span className="inline-flex items-center gap-1 font-semibold text-orange-500">
+      <span className="text-marca inline-flex items-center gap-1 font-semibold">
         <Flame className="h-4 w-4" fill="currentColor" />
         {atual} {atual === 1 ? 'dia' : 'dias'} seguidos
       </span>

@@ -41,7 +41,7 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' 
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
               transition={{ type: 'spring', damping: 30, stiffness: 400 }}
-              className={`w-[95%] sm:w-full ${maxWidth} bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl text-card-foreground rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/10 dark:shadow-black/40 border border-white/50 dark:border-white/10 pointer-events-auto flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden`}
+              className={`w-[95%] sm:w-full ${maxWidth} bg-popover/85 backdrop-blur-2xl text-card-foreground rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/30 border border-border/60 pointer-events-auto flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden`}
             >
               {true && (
                 <div className="flex items-center justify-between px-4 py-4 sm:px-6 sm:py-5 border-b border-white/20 dark:border-white/5 shrink-0 bg-white/30 dark:bg-black/20">

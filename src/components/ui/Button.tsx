@@ -15,10 +15,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           "inline-flex items-center justify-center rounded-xl text-sm font-medium ring-offset-background transition-transform transition-colors hover:scale-[1.02] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
           {
-            "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90": variant === "default",
+            "bg-marca text-white shadow-[0_6px_20px_-8px_rgba(236,72,153,0.55)] hover:opacity-95": variant === "default",
             "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90": variant === "destructive",
-            "border border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-md shadow-sm hover:bg-white/60 dark:hover:bg-white/10": variant === "outline",
-            "bg-secondary/70 text-secondary-foreground shadow-sm backdrop-blur-md hover:bg-secondary/90": variant === "secondary",
+            "border border-border bg-card/40 backdrop-blur-md hover:bg-secondary/70": variant === "outline",
+            "bg-secondary/70 text-secondary-foreground backdrop-blur-md hover:bg-secondary": variant === "secondary",
             "hover:bg-accent/50 hover:text-accent-foreground backdrop-blur-sm": variant === "ghost",
             "text-primary underline-offset-4 hover:underline": variant === "link",
             "h-11 sm:h-10 px-4 sm:px-5 py-2": size === "default",

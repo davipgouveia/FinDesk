@@ -101,9 +101,9 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
   return (
     <div
       className={cn(
-        'rounded-2xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl px-3 py-3 shadow-sm',
+        'rounded-2xl border border-border/50 bg-card/45 backdrop-blur-xl px-3 py-3',
         feita && 'opacity-60',
-        tarefa.prioridade && !feita && 'ring-2 ring-amber-400/70',
+        tarefa.prioridade && !feita && 'border-amber-400/50',
       )}
     >
       <div className="flex items-center gap-1.5">
@@ -114,8 +114,8 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
           className={cn(
             'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
             feita
-              ? 'border-emerald-500 bg-emerald-500 text-white'
-              : 'border-muted-foreground/40 text-transparent hover:border-emerald-500 hover:text-emerald-500',
+              ? 'border-transparent bg-marca text-white'
+              : 'border-muted-foreground/35 text-transparent hover:border-amber-400 hover:text-amber-400',
           )}
         >
           <Check className="h-4 w-4" strokeWidth={3} />

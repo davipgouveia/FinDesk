@@ -52,7 +52,7 @@ export function CapturaRapida() {
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center gap-2 rounded-2xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl p-2 shadow-sm">
+      <div className="flex items-center gap-2 rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl p-2 shadow-sm">
         <input
           ref={inputRef}
           value={titulo}
@@ -78,7 +78,7 @@ export function CapturaRapida() {
           type="button"
           onClick={salvar}
           disabled={!titulo.trim() || criar.isPending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-40"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-marca text-white disabled:opacity-40"
           aria-label="Adicionar tarefa"
         >
           <Plus className="h-5 w-5" />

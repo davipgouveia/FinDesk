@@ -16,7 +16,7 @@ type Filtro = string;
 function Secao({ titulo, tarefas, totalPrioridades }: { titulo: string; tarefas: Tarefa[]; totalPrioridades: number }) {
   if (!tarefas.length) return null;
   return (
-    <section className="space-y-2">
+    <section className="space-y-2.5">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titulo}</h2>
       {tarefas.map((t) => (
         <TarefaItem key={t.id} tarefa={t} totalPrioridades={totalPrioridades} />
@@ -51,9 +51,9 @@ export default function Hoje() {
   }, [tarefas, filtro, user?.id]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-7">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Hoje</h1>
+        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Hoje</h1>
         <p className="text-sm text-muted-foreground">
           {grupos.totalPendentesHoje === 0
             ? 'Nada pendente. Dia limpo 💛'
@@ -82,7 +82,7 @@ export default function Hoje() {
             onClick={() => setFiltro(f.id)}
             className={cn(
               'flex min-h-11 shrink-0 items-center rounded-full px-3 text-xs font-medium transition-colors',
-              filtro === f.id ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground',
+              filtro === f.id ? 'bg-marca text-white' : 'bg-secondary text-muted-foreground hover:text-foreground',
             )}
           >
             {f.rotulo}
@@ -98,7 +98,7 @@ export default function Hoje() {
       )}
 
       {grupos.prioridades.length > 0 && (
-        <section className="space-y-2">
+        <section className="space-y-2.5">
           <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-500">
             <Star className="h-3.5 w-3.5" fill="currentColor" /> Prioridades ({grupos.prioridades.length}/3)
           </h2>

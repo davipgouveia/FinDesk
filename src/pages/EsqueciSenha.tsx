@@ -30,7 +30,7 @@ export default function EsqueciSenha() {
   };
 
   return (
-    <div className="flex min-h-tela w-full bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-tela w-full bg-background">
       <div className="flex w-full flex-col justify-center px-4 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24">
         <div className="mx-auto w-full max-w-sm lg:w-96">
           <Button variant="ghost" className="mb-8 -ml-4 text-muted-foreground" onClick={() => navigate('/login')}>
@@ -39,7 +39,7 @@ export default function EsqueciSenha() {
           </Button>
 
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="font-serif text-[32px] font-medium leading-tight tracking-tight text-foreground">
               Esqueceu sua senha?
             </h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
@@ -78,14 +78,14 @@ export default function EsqueciSenha() {
       </div>
 
       <div className="relative hidden w-0 flex-1 lg:block">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-indigo-900" />
+        <div className="absolute inset-0 bg-[#0a0f1e]" />
 
         <div className="absolute inset-0 flex flex-col justify-center px-16 text-white z-10">
           <div className="mb-8">
             <div className="flex items-center gap-3"><Logo size={56} /><NomeApp className="text-3xl text-white" /></div>
           </div>
-          <h1 className="text-4xl font-bold mb-4 leading-tight">Um dia de cada vez,<br />juntos. 💛</h1>
-          <p className="text-lg text-emerald-100 max-w-md">Não se preocupe, recuperar o acesso é rápido e seguro.</p>
+          <h1 className="mb-4 font-serif text-5xl font-medium leading-[1.12] tracking-tight">Um dia de cada vez,<br />juntos. 💛</h1>
+          <p className="text-lg leading-relaxed text-slate-300 max-w-md">Não se preocupe, recuperar o acesso é rápido e seguro.</p>
         </div>
       </div>
     </div>

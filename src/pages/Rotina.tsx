@@ -35,9 +35,9 @@ export default function Rotina() {
   }, [tarefas]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-7">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Rotina</h1>
+        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Rotina</h1>
         <p className="text-sm text-muted-foreground">A semana de relance, sem virar planilha.</p>
       </div>
 
@@ -49,7 +49,7 @@ export default function Rotina() {
             onClick={() => setVisao(v)}
             className={cn(
               'rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors',
-              visao === v ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground',
+              visao === v ? 'bg-marca text-white' : 'bg-secondary text-muted-foreground hover:text-foreground',
             )}
           >
             {v === 'semana' ? 'Semana' : 'Eisenhower'}
@@ -62,7 +62,7 @@ export default function Rotina() {
       {visao === 'semana' && (
         <>
           {dias.map(({ data, tarefas: doDia }) => (
-            <section key={data} className="space-y-2">
+            <section key={data} className="space-y-2.5">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground capitalize">
                 {formatarData(data)}
                 {doDia.length > 0 && <span className="normal-case"> · {doDia.length}</span>}
@@ -78,7 +78,7 @@ export default function Rotina() {
           ))}
 
           {recorrentes.length > 0 && (
-            <section className="space-y-2 pt-2">
+            <section className="space-y-2.5 pt-3">
               <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <Repeat className="h-3.5 w-3.5" /> Recorrentes ativas
               </h2>
@@ -100,8 +100,8 @@ export default function Rotina() {
           {QUADRANTES.map((q) => {
             const lista = pendentes.filter(q.filtro);
             return (
-              <section key={q.titulo} className="space-y-2">
-                <h2 className="text-sm font-semibold">
+              <section key={q.titulo} className="space-y-2.5">
+                <h2 className="font-serif text-base font-medium">
                   {q.titulo} <span className="text-xs font-normal text-muted-foreground">· {q.dica}</span>
                 </h2>
                 {lista.length === 0 ? (

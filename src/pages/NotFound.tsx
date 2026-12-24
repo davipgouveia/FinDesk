@@ -6,13 +6,13 @@ export default function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-tela w-full flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 px-4 text-center">
+    <div className="flex min-h-tela w-full flex-col items-center justify-center bg-background px-4 text-center">
       <div className="space-y-6 max-w-md">
-        <h1 className="text-9xl font-extrabold text-slate-200 dark:text-slate-800 tracking-tight">
+        <h1 className="font-serif text-9xl font-medium text-muted-foreground/25 tracking-tight">
           404
         </h1>
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+          <h2 className="font-serif text-4xl font-medium tracking-tight text-foreground">
             Página não encontrada
           </h2>
           <p className="text-lg text-slate-600 dark:text-slate-400">

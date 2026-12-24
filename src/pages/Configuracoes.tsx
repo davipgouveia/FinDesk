@@ -39,8 +39,8 @@ export default function Configuracoes() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <h1 className="text-2xl font-bold tracking-tight">Configurações</h1>
+    <div className="mx-auto max-w-2xl space-y-7">
+      <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Configurações</h1>
 
       <Card>
         <CardHeader><CardTitle className="text-base">Conta</CardTitle></CardHeader>

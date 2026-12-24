@@ -33,7 +33,7 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
       onClick={onClick}
       className={cn(
         'flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors',
-        ativo ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground',
+        ativo ? 'bg-marca text-white' : 'bg-secondary text-muted-foreground hover:text-foreground',
       )}
     >
       {children}
@@ -110,9 +110,9 @@ export default function Capturar() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-7">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Capturar</h1>
+        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Capturar</h1>
         <p className="text-sm text-muted-foreground">Tira da cabeça, põe aqui. Sem categoria, sem formulário.</p>
       </div>
 
@@ -123,7 +123,7 @@ export default function Capturar() {
         onChange={(e) => setTitulo(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && salvar()}
         placeholder="O que precisa ser feito? Ex.: pagar conta sexta"
-        className="w-full rounded-2xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl px-4 py-4 text-base outline-none placeholder:text-muted-foreground shadow-sm focus:ring-2 focus:ring-ring"
+        className="w-full rounded-2xl border border-border/60 bg-card/45 backdrop-blur-xl px-4 py-4 text-base outline-none placeholder:text-muted-foreground shadow-sm focus:ring-2 focus:ring-ring"
       />
 
       {entendido?.resumo && (

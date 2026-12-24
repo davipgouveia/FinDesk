@@ -31,11 +31,11 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-tela w-full bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-tela w-full bg-background">
       <div className="flex w-full flex-col justify-center px-4 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24">
         <div className="mx-auto w-full max-w-sm lg:w-96">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="font-serif text-[32px] font-medium leading-tight tracking-tight text-foreground">
               Bem-vindo(a) de volta!
             </h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
@@ -67,7 +67,7 @@ export default function Login() {
                   <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                     Senha
                   </label>
-                  <Link to="/esqueci-senha" className="text-sm font-medium text-emerald-600 hover:text-emerald-500">
+                  <Link to="/esqueci-senha" className="text-sm font-medium font-medium text-amber-700 underline-offset-4 hover:underline dark:text-amber-400">
                     Esqueceu a senha?
                   </Link>
                 </div>
@@ -91,7 +91,7 @@ export default function Login() {
 
             <div className="mt-6 text-center text-sm text-slate-500">
               Ainda não tem conta?{' '}
-              <Link to="/cadastro" className="font-semibold text-emerald-600 hover:text-emerald-500">
+              <Link to="/cadastro" className="font-semibold font-medium text-amber-700 underline-offset-4 hover:underline dark:text-amber-400">
                 Criar uma conta
               </Link>
             </div>
@@ -100,13 +100,13 @@ export default function Login() {
       </div>
 
       <div className="relative hidden w-0 flex-1 lg:block">
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-900 to-emerald-800" />
+        <div className="absolute inset-0 bg-[#0a0f1e]" />
         <div className="absolute inset-0 flex flex-col justify-center px-16 text-white z-10">
           <div className="mb-8">
             <div className="flex items-center gap-3"><Logo size={56} /><NomeApp className="text-3xl text-white" /></div>
           </div>
-          <h1 className="text-4xl font-bold mb-4 leading-tight">Um dia de cada vez,<br />juntos. 💛</h1>
-          <p className="text-lg text-emerald-100 max-w-md">Capture rápido, veja o dia e mantenham a rotina juntos, sem complicar.</p>
+          <h1 className="mb-4 font-serif text-5xl font-medium leading-[1.12] tracking-tight">Um dia de cada vez,<br />juntos. 💛</h1>
+          <p className="text-lg leading-relaxed text-slate-300 max-w-md">Capture rápido, veja o dia e mantenham a rotina juntos, sem complicar.</p>
         </div>
       </div>
     </div>

@@ -17,7 +17,7 @@ import { sileo as toast } from '../components/ui/toast/toaster';
 import type { GrupoCompleto } from '../types';
 
 const inputCls =
-  'w-full rounded-2xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl px-4 py-3 text-sm outline-none placeholder:text-muted-foreground shadow-sm focus:ring-2 focus:ring-ring';
+  'w-full rounded-2xl border border-border/60 bg-card/45 backdrop-blur-xl px-4 py-3 text-sm outline-none placeholder:text-muted-foreground shadow-sm focus:ring-2 focus:ring-ring';
 
 type Confirmacao =
   | { tipo: 'sair'; grupo: GrupoCompleto }
@@ -102,9 +102,9 @@ export default function Grupos() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-7">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Grupos</h1>
+        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Grupos</h1>
         <p className="text-sm text-muted-foreground">
           Tarefa pessoal é só tua. Tarefa de grupo, só quem tá no grupo vê — igual ao MyDinDin.
         </p>

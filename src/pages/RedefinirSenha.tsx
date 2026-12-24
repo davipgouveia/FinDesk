@@ -49,11 +49,11 @@ export default function RedefinirSenha() {
   };
 
   return (
-    <div className="flex min-h-tela w-full bg-slate-50 dark:bg-slate-950 items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 bg-white dark:bg-slate-900 p-10 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800">
+    <div className="flex min-h-tela w-full bg-background items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-8 bg-card/55 backdrop-blur-xl p-8 sm:p-10 rounded-3xl border border-border/60">
         <div>
           <div className="flex items-center justify-center gap-2.5"><Logo size={44} /><NomeApp className="text-2xl" /></div>
-          <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="mt-6 text-center font-serif text-[32px] font-medium leading-tight tracking-tight text-foreground">
             Redefina sua Senha
           </h2>
           <p className="mt-2 text-center text-sm text-slate-600 dark:text-slate-400">

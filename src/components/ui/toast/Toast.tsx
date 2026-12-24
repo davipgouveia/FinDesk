@@ -12,11 +12,11 @@ interface ToastProps {
 
 const STATE_ICON: Record<SileoState, React.ReactNode> = {
   success: <Check className="w-5 h-5 text-emerald-500" />,
-  loading: <LoaderCircle className="w-5 h-5 text-blue-500 animate-spin" />,
+  loading: <LoaderCircle className="w-5 h-5 text-amber-500 animate-spin" />,
   error: <X className="w-5 h-5 text-red-500" />,
   warning: <CircleAlert className="w-5 h-5 text-amber-500" />,
-  info: <LifeBuoy className="w-5 h-5 text-blue-500" />,
-  action: <ArrowRight className="w-5 h-5 text-purple-500" />,
+  info: <LifeBuoy className="w-5 h-5 text-amber-500" />,
+  action: <ArrowRight className="w-5 h-5 text-pink-500" />,
 };
 
 export const Toast = memo(function Toast({ item, onDismiss }: ToastProps) {
@@ -43,7 +43,7 @@ export const Toast = memo(function Toast({ item, onDismiss }: ToastProps) {
       whileDrag={{ scale: 0.95 }}
       className={cn(
         "pointer-events-auto flex flex-col w-full min-w-[300px] overflow-hidden touch-none",
-        "rounded-2xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-lg shadow-black/5 dark:shadow-black/20"
+        "rounded-2xl bg-card/60 backdrop-blur-xl border border-border/60 "
       )}
     >
       <div className="flex items-start gap-3 p-4">
