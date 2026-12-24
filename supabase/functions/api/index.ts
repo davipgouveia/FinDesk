@@ -15,7 +15,9 @@
 //   PATCH /tarefas/:id/concluir   (recorrente gera a próxima)
 //   POST  /tarefas/:id/adiar      { destino: 'amanha'|'mais1h'|'segunda' }
 //   POST  /tarefas/:id/cutucar    (só tarefa de grupo; anti-spam 4h)
-//   GET   /grupos
+//   GET   /grupos             (com codigo_convite, igual à tela Grupos)
+//   POST  /grupos             { nome, nome_exibicao? } → cria grupo,
+//                               dono = dono do token, devolve o código
 //   GET   /resumo             (hoje + atrasadas + streak)
 //   GET   /vapid-publica      (pública, sem token: chave pública do push)
 //   POST  /setup-push         (gera o par VAPID + segredo do cron no
@@ -163,12 +165,13 @@ Deno.serve(async (req: Request) => {
   // --- Grupos do dono do token: a fronteira de tudo ---
   const { data: membros } = await supabase
     .from('grupo_membros')
-    .select('grupo_id, papel, nome_exibicao, grupos(id, nome, recado)')
+    .select('grupo_id, papel, nome_exibicao, grupos(id, nome, recado, codigo_convite)')
     .eq('usuario_id', usuarioId);
   const meusGrupos = (membros ?? []).map((m: any) => ({
     id: m.grupo_id,
     nome: m.grupos?.nome ?? 'grupo',
     recado: m.grupos?.recado ?? null,
+    codigo_convite: m.grupos?.codigo_convite ?? null,
     meu_papel: m.papel,
     meu_nome: m.nome_exibicao,
   }));
@@ -231,6 +234,39 @@ Deno.serve(async (req: Request) => {
         grupos.push({ ...g, membros: colegas ?? [] });
       }
       return json({ grupos });
+    }
+
+    // POST /grupos — cria grupo com o dono do token como dono,
+    // mesmo efeito da RPC criar_grupo do app (que exige auth.uid()).
+    if (metodo === 'POST' && rota.join('/') === 'grupos') {
+      const corpo = await req.json().catch(() => ({}));
+      const nome = String(corpo?.nome ?? '').trim();
+      if (!nome || nome.length > 60) {
+        return erro(400, 'Dá um nome pro grupo (1 a 60 caracteres) 🙂');
+      }
+      const nomeExibicao = String(corpo?.nome_exibicao ?? '').trim().slice(0, 60) || 'Eu';
+      // Código de convite é gerado pelo banco; colisão é raríssima,
+      // mas tenta de novo igual à RPC.
+      let grupo = null;
+      for (let tentativa = 0; tentativa < 5 && !grupo; tentativa++) {
+        const { data, error } = await supabase
+          .from('grupos')
+          .insert([{ nome, criado_por: usuarioId }])
+          .select('id, nome, codigo_convite, created_at')
+          .single();
+        if (!error) grupo = data;
+        else if (error.code !== '23505') throw error;
+      }
+      if (!grupo) return erro(500, 'Não consegui gerar um código de convite único. Tenta de novo.');
+      const { error: erroMembro } = await supabase
+        .from('grupo_membros')
+        .insert([{ grupo_id: grupo.id, usuario_id: usuarioId, papel: 'dono', nome_exibicao: nomeExibicao }]);
+      if (erroMembro) {
+        // Sem o dono como membro o grupo fica órfão — desfaz.
+        await supabase.from('grupos').delete().eq('id', grupo.id);
+        throw erroMembro;
+      }
+      return json({ grupo }, 201);
     }
 
     // GET /resumo
