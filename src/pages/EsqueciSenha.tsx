@@ -30,7 +30,7 @@ export default function EsqueciSenha() {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-tela w-full bg-slate-50 dark:bg-slate-950">
       <div className="flex w-full flex-col justify-center px-4 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24">
         <div className="mx-auto w-full max-w-sm lg:w-96">
           <Button variant="ghost" className="mb-8 -ml-4 text-muted-foreground" onClick={() => navigate('/login')}>

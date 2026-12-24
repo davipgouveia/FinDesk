@@ -53,7 +53,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
         aria-label={feita ? 'Reabrir tarefa' : 'Concluir tarefa'}
         onClick={() => (feita ? reabrir.mutate(tarefa) : concluir.mutate(tarefa))}
         className={cn(
-          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+          'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
           feita
             ? 'border-emerald-500 bg-emerald-500 text-white'
             : 'border-muted-foreground/40 text-transparent hover:border-emerald-500 hover:text-emerald-500',
@@ -98,7 +98,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
             aria-label="Adiar pra amanhã"
             title="Adiar pra amanhã"
             onClick={() => adiar.mutate(tarefa)}
-            className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <CalendarClock className="h-4 w-4" />
           </button>
@@ -108,7 +108,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
             title="Prioridade (máx. 3)"
             onClick={alternarPrioridade}
             className={cn(
-              'shrink-0 rounded-lg p-1.5 hover:bg-secondary',
+              'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-secondary',
               tarefa.prioridade ? 'text-amber-400' : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -122,7 +122,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
         aria-label="Excluir tarefa"
         title="Excluir"
         onClick={() => excluir.mutate(tarefa)}
-        className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
       >
         <Trash2 className="h-4 w-4" />
       </button>

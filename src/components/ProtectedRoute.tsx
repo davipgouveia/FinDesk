@@ -7,7 +7,7 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
 
   if (loading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
+      <div className="flex h-tela w-full items-center justify-center">
         <span className="text-sm text-slate-500">Carregando...</span>
       </div>
     );

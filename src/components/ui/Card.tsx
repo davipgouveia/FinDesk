@@ -1,13 +1,10 @@
 import * as React from "react"
-import { motion, type HTMLMotionProps } from "framer-motion"
 import { cn } from "../../lib/utils"
 
-const Card = React.forwardRef<HTMLDivElement, HTMLMotionProps<"div">>(
+const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <motion.div
+    <div
       ref={ref}
-      layout
-      transition={{ type: "spring", stiffness: 400, damping: 30 }}
       className={cn("rounded-2xl sm:rounded-3xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl text-card-foreground shadow-lg shadow-black/5 dark:shadow-black/20 overflow-hidden", className)}
       {...props}
     />

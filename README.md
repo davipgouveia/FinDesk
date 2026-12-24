@@ -73,6 +73,24 @@ básico, instalável no celular).
 Sem `.env`, o app compila e abre, mas login/tarefas não funcionam
 (URL placeholder em `src/lib/supabase.ts`).
 
+## PWA (instalar no celular)
+
+O Hoje Vai é instalável: manifest completo (ícones 192/512/maskable,
+shortcuts pra Hoje/Capturar, screenshot), service worker com shell
+offline e banner "Instalar app" dentro do próprio app (dispensável,
+lembra a dispensa por 14 dias).
+
+- **Android (Chrome):** abrir o site → banner "Instalar app" (ou menu
+  ⋮ → "Instalar app" / "Adicionar à tela inicial").
+- **iPhone (Safari):** Compartilhar → "Adicionar à Tela de Início".
+  Abre em tela cheia, com ícone e nome certos.
+
+Offline: o app abre e mostra o que já estava carregado, com aviso de
+"sem internet" — salvar tarefa precisa de conexão (dados no Supabase).
+Atualização: versão nova entra sozinha (o SW troca e a página
+recarrega uma vez); HTML é network-first, então não fica preso em
+versão velha.
+
 ## Lembretes e o que falta (Fase 2)
 
 Hoje o lembrete é **local**: com o app aberto/instalado e permissão de

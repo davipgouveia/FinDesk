@@ -234,7 +234,7 @@ export default function Grupos() {
                       type="button"
                       aria-label={`Remover ${m.nome_exibicao} do grupo`}
                       title="Remover do grupo"
-                      className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       onClick={() =>
                         setConfirmacao({
                           tipo: 'remover',

@@ -22,7 +22,7 @@ export const AppLayout = () => {
   useNotificacoesLocais();
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground transition-colors">
+    <div className="flex min-h-tela bg-background text-foreground transition-colors">
       {/* Sidebar - desktop */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 z-50 w-64 border-r bg-card flex-col">
         <div className="flex h-16 items-center px-6 border-b">
@@ -66,7 +66,7 @@ export const AppLayout = () => {
 
       {/* Conteúdo */}
       <main className="flex-1 flex flex-col min-w-0 lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center border-b border-white/20 dark:border-white/10 bg-white/70 dark:bg-black/70 backdrop-blur-xl px-4 lg:px-6 shadow-sm">
+        <header className="sticky top-0 z-30 flex min-h-16 shrink-0 items-center pt-safe border-b border-white/20 dark:border-white/10 bg-white/70 dark:bg-black/70 backdrop-blur-xl px-4 lg:px-6 shadow-sm">
           <span className="flex items-center gap-2 lg:hidden">
             <Logo size={28} /><NomeApp className="text-lg" />
           </span>
@@ -75,7 +75,7 @@ export const AppLayout = () => {
           </h1>
         </header>
 
-        <div className="p-4 sm:p-6 pb-28 lg:pb-6">
+        <div className="p-4 sm:p-6 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-6">
           <Outlet />
         </div>
       </main>

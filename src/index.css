@@ -124,3 +124,39 @@
 @media (prefers-reduced-motion: reduce) {
   .splash-logo, .splash-logo .logo-check, .splash-nome { animation: none; }
 }
+
+/* ===== Mobile (prioridade máxima) ===== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+/* Altura de tela com dvh (teclado/barra do navegador) e fallback vh */
+.min-h-tela { min-height: 100vh; min-height: 100dvh; }
+.h-tela { height: 100vh; height: 100dvh; }
+/* Safe-area (notch / barra de gestos) */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+/* Sem zoom automático do iOS ao focar campo + alvo confortável */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px !important; }
+  button, a, [role="button"] { touch-action: manipulation; }
+}
+/* Campo focado não fica escondido atrás de header/nav fixos */
+input, textarea, select { scroll-margin-top: 88px; scroll-margin-bottom: 120px; }
+@keyframes tema-icone {
+  from { transform: rotate(-180deg) scale(0.5); opacity: 0; }
+  to { transform: rotate(0) scale(1); opacity: 1; }
+}
+.tema-icone { display: inline-flex; animation: tema-icone 0.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .tema-icone { animation: none; }
+}
