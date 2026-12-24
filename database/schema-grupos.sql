@@ -79,6 +79,10 @@ alter table public.tarefas
 
 create index if not exists tarefas_grupo_idx on public.tarefas (grupo_id) where grupo_id is not null;
 
+-- Policies antigas dependem da coluna: derruba antes (recriadas no fim).
+drop policy if exists "tarefas_select" on public.tarefas;
+drop policy if exists "tarefas_update" on public.tarefas;
+
 -- O conceito antigo sai de cena (tabela vazia, migração livre).
 alter table public.tarefas drop column if exists compartilhada;
 drop index if exists public.tarefas_compartilhada_idx;
