@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Logo, NomeApp } from './Logo';
 
 /**
- * Splash de abertura: coração surge com leve "pop", check se desenha,
+ * Splash de abertura: caderneta surge com leve "pop", check se desenha na página,
  * nome aparece em seguida. Dura ~1,4s, some sozinha (teto garantido)
  * e respeita prefers-reduced-motion (some quase na hora, sem animar).
  * Não bloqueia o app: renderiza por cima enquanto o resto carrega.

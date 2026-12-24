@@ -108,7 +108,7 @@
   100% { transform: scale(1); opacity: 1; }
 }
 @keyframes splash-check {
-  from { stroke-dashoffset: 320; }
+  from { stroke-dashoffset: 200; }
   to { stroke-dashoffset: 0; }
 }
 @keyframes splash-nome {
@@ -117,7 +117,7 @@
 }
 .splash-logo { animation: splash-pop 0.7s ease-out both; }
 .splash-logo .logo-check {
-  stroke-dasharray: 320;
+  stroke-dasharray: 200;
   animation: splash-check 0.55s ease-out 0.45s both;
 }
 .splash-nome { animation: splash-nome 0.5s ease-out 0.75s both; }
