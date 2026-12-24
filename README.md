@@ -133,3 +133,64 @@ dono/grupo), mural do grupo e reação ❤️ ao concluir.
 
 Sem os passos 2–4, o app funciona igual: cutucada/reação aparecem
 dentro do app e o lembrete local (app aberto) continua valendo.
+
+## API pro Muse (token pessoal, estilo MyDinDin)
+
+Pra conectar o assistente: em **Configurações → API pro Muse**,
+gere um token (`hv_...`). Ele aparece **uma única vez** — no banco
+fica só o SHA-256 dele (tabela `api_tokens`). Dá pra listar, ver o
+último uso e revogar quando quiser (revogado não volta; gera outro).
+
+Base: `https://<ref-do-projeto>.supabase.co/functions/v1/api`
+Autenticação em toda chamada: `Authorization: Bearer hv_...`
+O token age como o dono dele e só enxerga tarefas pessoais dele e
+dos grupos dos quais ele é membro. **Não existe DELETE** — excluir
+só com confirmação do Davi, pelo app.
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| GET | `/resumo` | Hoje, atrasadas, sem data, feitas hoje, streak e grupos |
+| GET | `/tarefas?quando=hoje\|pendentes\|todas&grupo=<id\|nome\|pessoais>` | Lista tarefas visíveis |
+| POST | `/tarefas` | Cria: `{ titulo, data?, hora?, recorrencia?, recorrencia_dias?, grupo_id? \| grupo?, prioridade?, urgente?, importante? }` |
+| PATCH | `/tarefas/:id/concluir` | Conclui (recorrente já gera a próxima) |
+| POST | `/tarefas/:id/adiar` | `{ destino: "amanha" \| "mais1h" \| "segunda" }`, soma no contador |
+| POST | `/tarefas/:id/cutucar` | Cutuca os outros membros do grupo (anti-spam de 4h) |
+| GET | `/grupos` | Grupos do dono do token, com membros e recado |
+
+Exemplos (troque `<ref>` e o token):
+
+```bash
+export HOJE_VAI_API="https://<ref>.supabase.co/functions/v1/api"
+export HOJE_VAI_TOKEN="hv_..."
+
+curl "$HOJE_VAI_API/resumo" -H "Authorization: Bearer $HOJE_VAI_TOKEN"
+
+curl "$HOJE_VAI_API/tarefas?quando=hoje" -H "Authorization: Bearer $HOJE_VAI_TOKEN"
+
+curl -X POST "$HOJE_VAI_API/tarefas" \
+  -H "Authorization: Bearer $HOJE_VAI_TOKEN" -H "Content-Type: application/json" \
+  -d '{"titulo":"Academia","data":"2026-12-28","hora":"07:00","grupo":"Davi e Laryssa"}'
+
+curl -X PATCH "$HOJE_VAI_API/tarefas/<id>/concluir" -H "Authorization: Bearer $HOJE_VAI_TOKEN"
+
+curl -X POST "$HOJE_VAI_API/tarefas/<id>/adiar" \
+  -H "Authorization: Bearer $HOJE_VAI_TOKEN" -H "Content-Type: application/json" \
+  -d '{"destino":"amanha"}'
+
+curl -X POST "$HOJE_VAI_API/tarefas/<id>/cutucar" -H "Authorization: Bearer $HOJE_VAI_TOKEN"
+```
+
+### Pra publicar a API
+
+1. **Banco:** colar `database/schema-api.sql` inteiro no SQL Editor
+   do projeto Findesk e rodar. Idempotente e sem drops — não deve
+   pedir confirmação destrutiva.
+2. **Edge Function:** publicar `supabase/functions/api/` com a
+   verificação de JWT **desligada** (quem autentica é o token `hv_`):
+   `supabase functions deploy api --no-verify-jwt`
+   (ou pelo painel: Edge Functions → criar `api`, colar o
+   `index.ts` e desligar "Verify JWT" nas configurações da função).
+   Não precisa secret novo: `SUPABASE_URL` e
+   `SUPABASE_SERVICE_ROLE_KEY` já vêm do ambiente.
+3. **Token:** gerar em Configurações → API pro Muse e entregar pro
+   Muse pelo canal seguro dele — nunca commitar token no repo.
