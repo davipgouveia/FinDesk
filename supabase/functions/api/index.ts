@@ -179,7 +179,7 @@ Deno.serve(async (req: Request) => {
     let q = supabase.from('tarefas').select('*');
     q = idsGrupos.length
       ? q.or(`and(grupo_id.is.null,dono_id.eq.${usuarioId}),grupo_id.in.(${idsGrupos.join(',')})`)
-      : q.eq('grupo_id', null).eq('dono_id', usuarioId);
+      : q.is('grupo_id', null).eq('dono_id', usuarioId);
     return q;
   };
   const tarefaVisivel = async (id: string) => {
@@ -236,9 +236,10 @@ Deno.serve(async (req: Request) => {
     // GET /resumo
     if (metodo === 'GET' && rota.join('/') === 'resumo') {
       const hoje = hojeBRT();
-      const { data: tarefas } = await queryVisiveis()
+      const { data: tarefas, error } = await queryVisiveis()
         .order('data', { ascending: true, nullsFirst: false })
         .order('hora', { ascending: true, nullsFirst: false });
+      if (error) throw error;
       const lista = tarefas ?? [];
       const pendentes = lista.filter((t: any) => !t.feito_em);
       return json({
