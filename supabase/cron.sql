@@ -1,36 +1,10 @@
--- Hoje Vai — agendamento do push (pg_cron + pg_net).
--- NÃO rodar como está: troque os placeholders antes.
--- Pré-requisitos: Edge Function `enviar-push` publicada e secrets
--- VAPID_*/PUSH_CRON_SECRET definidos (ver README, seção Push).
+-- Hoje Vai — agendamento do push: ver database/schema-push-config.sql.
 --
--- 1) Habilitar extensões (Database → Extensions no painel, ou aqui):
--- create extension if not exists pg_cron;
--- create extension if not exists pg_net;
+-- O agendamento (pg_cron + pg_net), a função disparar_push e a
+-- tabela push_config (par VAPID + segredo do cron gerados pelo
+-- servidor) vivem naquele arquivo. Este aqui ficou só como ponteiro
+-- pra não existirem duas versões do mesmo agendamento.
 --
--- 2) Guardar a URL da função e o segredo do cron no Vault
---    (Project Settings → Vault) com os nomes abaixo, OU trocar os
---    placeholders direto nos comandos (menos seguro).
---
--- 3) Lembrete na hora da tarefa: a cada minuto.
--- select cron.schedule(
---   'hoje-vai-lembretes', '* * * * *',
---   $$ select net.http_post(
---        url := 'https://nklmfipaarlrqeocgcsl.supabase.co/functions/v1/enviar-push',
---        headers := jsonb_build_object(
---          'Content-Type', 'application/json',
---          'x-cron-secret', 'COLE_O_PUSH_CRON_SECRET'),
---        body := '{"tipo":"lembretes"}'::jsonb) $$);
---
--- 4) Resumo da manhã: 07:00 BRT = 10:00 UTC.
--- select cron.schedule(
---   'hoje-vai-resumo', '0 10 * * *',
---   $$ select net.http_post(
---        url := 'https://nklmfipaarlrqeocgcsl.supabase.co/functions/v1/enviar-push',
---        headers := jsonb_build_object(
---          'Content-Type', 'application/json',
---          'x-cron-secret', 'COLE_O_PUSH_CRON_SECRET'),
---        body := '{"tipo":"resumo"}'::jsonb) $$);
---
--- Conferir:  select * from cron.job;
--- Desligar:  select cron.unschedule('hoje-vai-lembretes');
---            select cron.unschedule('hoje-vai-resumo');
+-- Conferir os jobs:  select * from cron.job;
+-- Desligar:          select cron.unschedule('hoje-vai-lembretes');
+--                    select cron.unschedule('hoje-vai-resumo');

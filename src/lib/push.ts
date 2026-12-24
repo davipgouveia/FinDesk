@@ -2,12 +2,31 @@ import { supabase } from './supabase';
 
 /**
  * Web Push (app fechado): subscription do aparelho salva em
- * push_subscriptions; o envio é da Edge Function `enviar-push`
- * (ver supabase/functions/ e README — precisa das chaves VAPID
- * geradas com `npm run gerar:vapid`, pública em VITE_VAPID_PUBLIC_KEY
- * e privada SÓ como secret da função, nunca no repo).
+ * push_subscriptions; o envio é da Edge Function `enviar-push`.
+ * O par VAPID é gerado pelo próprio servidor (POST /setup-push da
+ * função `api`) e a chave pública é buscada em tempo de execução
+ * em GET /vapid-publica — ninguém cola chave na mão. A variável
+ * VITE_VAPID_PUBLIC_KEY, se definida, tem prioridade (caminho manual).
  */
-export const vapidPublica = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || '';
+const vapidDoEnv = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || '';
+const CACHE_CHAVE = 'hoje-vai:vapid-publica';
+let vapidCache = vapidDoEnv || localStorage.getItem(CACHE_CHAVE) || '';
+
+export async function obterVapidPublica(): Promise<string> {
+  if (vapidCache) return vapidCache;
+  const base = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || '';
+  if (!base) return '';
+  try {
+    const resposta = await fetch(`${base}/functions/v1/api/vapid-publica`);
+    if (!resposta.ok) return '';
+    const dados = await resposta.json();
+    vapidCache = dados.vapid_publica || '';
+    if (vapidCache) localStorage.setItem(CACHE_CHAVE, vapidCache);
+  } catch {
+    /* sem rede agora: tenta de novo na próxima abertura */
+  }
+  return vapidCache;
+}
 
 export function pushSuportado(): boolean {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -24,7 +43,7 @@ export type EstadoPush = 'indisponivel' | 'sem-chave' | 'negado' | 'desativado' 
 
 export async function estadoPush(): Promise<EstadoPush> {
   if (!pushSuportado()) return 'indisponivel';
-  if (!vapidPublica) return 'sem-chave';
+  if (!(await obterVapidPublica())) return 'sem-chave';
   if (Notification.permission === 'denied') return 'negado';
   const registro = await navigator.serviceWorker.getRegistration().catch(() => undefined);
   const sub = await registro?.pushManager.getSubscription().catch(() => null);
@@ -34,7 +53,8 @@ export async function estadoPush(): Promise<EstadoPush> {
 /** Pede permissão (chamar só de um clique, com explicação na tela) e assina. */
 export async function ativarPush(): Promise<void> {
   if (!pushSuportado()) throw new Error('Este aparelho/navegador não suporta push.');
-  if (!vapidPublica) throw new Error('Chave VAPID pública não configurada (VITE_VAPID_PUBLIC_KEY).');
+  const vapidPublica = await obterVapidPublica();
+  if (!vapidPublica) throw new Error('Push ainda não configurado no servidor.');
   const permissao = await Notification.requestPermission();
   if (permissao !== 'granted') throw new Error('Permissão de notificação negada.');
   const registro = await navigator.serviceWorker.ready;

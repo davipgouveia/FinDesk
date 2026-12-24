@@ -117,21 +117,22 @@ dono/grupo), mural do grupo e reação ❤️ ao concluir.
    (`push_subscriptions`, `push_avisos`, `cutucadas`, `reacoes`,
    `modelos`, `modelo_itens`), colunas novas, RPCs (`cutucar`,
    `atualizar_recado`), RLS e o bucket privado de fotos.
-2. **Chaves VAPID:** rodar `npm run gerar:vapid` uma vez. A pública
-   vai em `VITE_VAPID_PUBLIC_KEY` (Vercel + `.env` local); a privada
-   vai **só** como secret da Edge Function — nunca no repo/front.
-3. **Edge Function:** publicar `supabase/functions/enviar-push/`
-   (`supabase functions deploy enviar-push` ou colar no painel) e
-   definir os secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
-   `VAPID_SUBJECT` (`mailto:...`) e `PUSH_CRON_SECRET` (aleatório).
-4. **Cron:** seguir `supabase/cron.sql` (pg_cron + pg_net): lembretes
-   a cada minuto e resumo às 07:00 BRT (10:00 UTC), mandando o
-   header `x-cron-secret`.
-5. **Deploy do front** com `VITE_VAPID_PUBLIC_KEY` — aí cada aparelho
-   ativa em Configurações (ou no card da tela Hoje). No iPhone, push
-   só com o app instalado na tela de início.
+2. **Banco do push:** colar `database/schema-push-config.sql` inteiro
+   no SQL Editor e rodar. Cria a tabela `push_config` (só a
+   service_role alcança), a função `disparar_push` e os jobs do
+   pg_cron (lembretes a cada minuto, resumo às 07:00 BRT).
+3. **Edge Functions:** publicar `supabase/functions/api/` e
+   `supabase/functions/enviar-push/`, as duas com Verify JWT
+   desligado. Nenhum secret manual: o par VAPID e o segredo do cron
+   são gerados pelo próprio servidor na rota `POST /setup-push` da
+   função `api` (autenticada pelo token pessoal) e guardados na
+   `push_config`. O app busca a chave pública em
+   `GET /vapid-publica` em tempo de execução.
+4. **Deploy do front** — aí cada aparelho ativa em Configurações
+   (ou no card da tela Hoje). No iPhone, push só com o app
+   instalado na tela de início.
 
-Sem os passos 2–4, o app funciona igual: cutucada/reação aparecem
+Sem os passos 2–3, o app funciona igual: cutucada/reação aparecem
 dentro do app e o lembrete local (app aberto) continua valendo.
 
 ## API pro Muse (token pessoal, estilo MyDinDin)

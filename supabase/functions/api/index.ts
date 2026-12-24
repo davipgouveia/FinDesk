@@ -17,6 +17,9 @@
 //   POST  /tarefas/:id/cutucar    (só tarefa de grupo; anti-spam 4h)
 //   GET   /grupos
 //   GET   /resumo             (hoje + atrasadas + streak)
+//   GET   /vapid-publica      (pública, sem token: chave pública do push)
+//   POST  /setup-push         (gera o par VAPID + segredo do cron no
+//                              servidor, uma única vez; devolve só a pública)
 // Sem DELETE de propósito: excluir só com confirmação do Davi.
 //
 // Deploy (JWT do Supabase desligado — quem autentica é o token hv_):
@@ -55,6 +58,29 @@ const erro = (status: number, mensagem: string) => json({ erro: mensagem }, stat
 async function sha256Hex(texto: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const b64url = (bytes: Uint8Array) =>
+  btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const deB64url = (texto: string) =>
+  Uint8Array.from(atob(texto.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+
+/**
+ * Gera o par VAPID (P-256) no servidor. A pública é o ponto EC não
+ * comprimido (0x04 || x || y) em base64url e a privada é o `d` do
+ * JWK — mesmo formato do scripts/gerar-vapid.mjs e do web-push.
+ */
+async function gerarParVapid(): Promise<{ publica: string; privada: string }> {
+  const par = await crypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'],
+  );
+  const pub = await crypto.subtle.exportKey('jwk', par.publicKey);
+  const priv = await crypto.subtle.exportKey('jwk', par.privateKey);
+  const ponto = new Uint8Array(65);
+  ponto[0] = 4;
+  ponto.set(deB64url(pub.x), 1);
+  ponto.set(deB64url(pub.y), 33);
+  return { publica: b64url(ponto), privada: priv.d };
 }
 
 /** Próxima ocorrência recorrente — mesma regra do app (src/lib/datas.ts). */
@@ -101,6 +127,15 @@ Deno.serve(async (req: Request) => {
 
   if (metodo === 'DELETE') {
     return erro(405, 'DELETE não existe nesta API de propósito: excluir só com confirmação do Davi, pelo app.');
+  }
+
+  // GET /vapid-publica — pública de propósito (o app busca antes do
+  // login pra assinar o push; chave pública não é segredo).
+  if (metodo === 'GET' && rota.join('/') === 'vapid-publica') {
+    const { data: config } = await supabase
+      .from('push_config').select('vapid_publica').eq('id', 1).maybeSingle();
+    if (!config) return erro(404, 'Push ainda não configurado no servidor.');
+    return json({ vapid_publica: config.vapid_publica });
   }
 
   // --- Autenticação pelo token pessoal ---
@@ -158,6 +193,33 @@ Deno.serve(async (req: Request) => {
   };
 
   try {
+    // POST /setup-push — gera VAPID + segredo do cron no servidor,
+    // uma única vez. Se já existe configuração, devolve a pública
+    // atual sem trocar nada (trocar o par invalidaria as assinaturas).
+    if (metodo === 'POST' && rota.join('/') === 'setup-push') {
+      const { data: existente } = await supabase
+        .from('push_config').select('vapid_publica').eq('id', 1).maybeSingle();
+      if (existente) {
+        return json({ vapid_publica: existente.vapid_publica, ja_existia: true });
+      }
+      const par = await gerarParVapid();
+      const cronSecret = b64url(crypto.getRandomValues(new Uint8Array(32)));
+      const { error } = await supabase.from('push_config').insert([{
+        id: 1,
+        vapid_publica: par.publica,
+        vapid_privada: par.privada,
+        cron_secret: cronSecret,
+      }]);
+      if (error) {
+        // Corrida: outra chamada configurou primeiro. Vale a dela.
+        const { data: atual } = await supabase
+          .from('push_config').select('vapid_publica').eq('id', 1).maybeSingle();
+        if (atual) return json({ vapid_publica: atual.vapid_publica, ja_existia: true });
+        throw error;
+      }
+      return json({ vapid_publica: par.publica, ja_existia: false }, 201);
+    }
+
     // GET /grupos
     if (metodo === 'GET' && rota.join('/') === 'grupos') {
       const grupos = [];

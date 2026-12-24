@@ -13,13 +13,17 @@
 //  - cutucada/reacao: JWT do usuário logado (o app invoca); a função
 //    confere no banco que o evento é dele antes de enviar.
 //
-// Secrets necessários (Supabase → Edge Functions → Secrets):
-//  VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (npm run gerar:vapid),
-//  VAPID_SUBJECT (mailto:...), PUSH_CRON_SECRET (senha aleatória).
+// Configuração: o par VAPID e o segredo do cron são gerados pelo
+// próprio servidor (POST /setup-push da função `api`) e ficam na
+// tabela push_config, que só a service_role alcança. Ninguém cola
+// chave na mão. Secrets VAPID_*/PUSH_CRON_SECRET, se definidos no
+// painel, têm prioridade (caminho manual antigo).
 // SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já vêm do ambiente.
 //
-// Deploy: supabase functions deploy enviar-push
-// (ou colar este arquivo no editor de Edge Functions do painel).
+// Deploy: supabase functions deploy enviar-push --no-verify-jwt
+// (ou colar este arquivo no editor de Edge Functions do painel,
+// com Verify JWT desligado: quem autoriza é o x-cron-secret no
+// modo cron e o JWT do usuário conferido aqui dentro nos eventos).
 
 // @ts-nocheck — runtime Deno do Supabase, fora do tsconfig do front.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
@@ -30,11 +34,34 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
 );
 
-webpush.setVapidDetails(
-  Deno.env.get('VAPID_SUBJECT') || 'mailto:hoje-vai@exemplo.com',
-  Deno.env.get('VAPID_PUBLIC_KEY'),
-  Deno.env.get('VAPID_PRIVATE_KEY'),
-);
+/** Config do push: secrets do painel ou tabela push_config. */
+let configCache: { cronSecret: string | null } | null = null;
+async function carregarConfig(): Promise<{ cronSecret: string | null } | null> {
+  if (configCache) return configCache;
+  let publica = Deno.env.get('VAPID_PUBLIC_KEY');
+  let privada = Deno.env.get('VAPID_PRIVATE_KEY');
+  let cronSecret = Deno.env.get('PUSH_CRON_SECRET') || null;
+  if (!publica || !privada || !cronSecret) {
+    const { data } = await supabase
+      .from('push_config')
+      .select('vapid_publica, vapid_privada, cron_secret')
+      .eq('id', 1)
+      .maybeSingle();
+    if (data) {
+      publica = publica || data.vapid_publica;
+      privada = privada || data.vapid_privada;
+      cronSecret = cronSecret || data.cron_secret;
+    }
+  }
+  if (!publica || !privada) return null;
+  webpush.setVapidDetails(
+    Deno.env.get('VAPID_SUBJECT') || 'mailto:hoje-vai@exemplo.com',
+    publica,
+    privada,
+  );
+  configCache = { cronSecret };
+  return configCache;
+}
 
 const TZ = 'America/Sao_Paulo';
 const agoraBRT = () => new Date(new Date().toLocaleString('en-US', { timeZone: TZ }));
@@ -173,11 +200,13 @@ Deno.serve(async (req) => {
   const json = (obj: object, status = 200) =>
     new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
   try {
+    const config = await carregarConfig();
+    if (!config) return json({ erro: 'push ainda não configurado no servidor' }, 503);
     const body = await req.json().catch(() => ({}));
     const { tipo, ids } = body ?? {};
 
     if (tipo === 'lembretes' || tipo === 'resumo') {
-      if (req.headers.get('x-cron-secret') !== Deno.env.get('PUSH_CRON_SECRET')) {
+      if (!config.cronSecret || req.headers.get('x-cron-secret') !== config.cronSecret) {
         return json({ erro: 'não autorizado' }, 401);
       }
       const enviados = tipo === 'lembretes' ? await lembretes() : await resumo();
