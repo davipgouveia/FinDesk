@@ -78,8 +78,8 @@ export default function Configuracoes() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7">
-      <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Configurações</h1>
+    <div className="mx-auto grid max-w-2xl gap-7 lg:max-w-5xl lg:grid-cols-2 lg:items-start">
+      <h1 className="font-serif text-[30px] lg:col-span-2 lg:text-4xl font-medium leading-tight tracking-tight">Configurações</h1>
 
       <Card>
         <CardHeader><CardTitle className="text-base">Conta</CardTitle></CardHeader>
@@ -136,7 +136,7 @@ export default function Configuracoes() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="lg:col-span-2">
         <CardHeader><CardTitle className="text-base">API pro Muse</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">

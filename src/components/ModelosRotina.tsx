@@ -79,6 +79,7 @@ export function ModelosRotina() {
 
       {isLoading && <Skeleton className="h-24 w-full" />}
 
+      <div className="grid items-start gap-4 md:grid-cols-2">
       {(modelos ?? []).map((modelo) => {
         const grupo = modelo.grupo_id ? grupos?.find((g) => g.id === modelo.grupo_id) : undefined;
         const podeExcluir = modelo.dono_id === user?.id || grupo?.meu_papel === 'dono';
@@ -116,6 +117,7 @@ export function ModelosRotina() {
           </div>
         );
       })}
+      </div>
 
       <div className={`${cardCls} space-y-3`}>
         <p className="text-sm font-medium">Salvar o dia como modelo</p>

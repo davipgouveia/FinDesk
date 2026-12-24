@@ -137,7 +137,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true, indic
         </button>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">
+          <p className="line-clamp-2 text-sm font-medium sm:truncate">
             <span className="titulo-riscado" data-feita={feita}>{tarefa.titulo}</span>
           </p>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">

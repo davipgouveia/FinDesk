@@ -103,15 +103,16 @@ export default function Grupos() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7">
+    <div className="mx-auto max-w-2xl space-y-7 lg:max-w-none">
       <div>
-        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Grupos</h1>
+        <h1 className="font-serif text-[30px] lg:text-4xl font-medium leading-tight tracking-tight">Grupos</h1>
         <p className="text-sm text-muted-foreground">
           Tarefa pessoal é só tua. Tarefa de grupo, só quem tá no grupo vê — igual ao MyDinDin.
         </p>
       </div>
 
-      <Card>
+      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <Card className="md:col-span-2 xl:col-span-1">
         <CardHeader><CardTitle className="text-base">Seu nome nos grupos</CardTitle></CardHeader>
         <CardContent>
           <input
@@ -127,7 +128,7 @@ export default function Grupos() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="contents">
         <Card>
           <CardHeader><CardTitle className="text-base">Criar grupo</CardTitle></CardHeader>
           <CardContent className="space-y-3">
@@ -168,6 +169,7 @@ export default function Grupos() {
           </CardContent>
         </Card>
       </div>
+      </div>
 
       {isLoading && <SkeletonTarefas linhas={2} />}
       {isError && (
@@ -183,6 +185,7 @@ export default function Grupos() {
         </p>
       )}
 
+      <div className="grid items-start gap-4 md:grid-cols-2">
       {(grupos ?? []).map((grupo, i) => (
         <Card key={grupo.id} className="anim-item card-hover" style={{ '--i': Math.min(i, 8) } as React.CSSProperties}>
           <CardHeader>
@@ -277,6 +280,7 @@ export default function Grupos() {
           </CardContent>
         </Card>
       ))}
+      </div>
 
       <ConfirmModal
         isOpen={!!confirmacao}

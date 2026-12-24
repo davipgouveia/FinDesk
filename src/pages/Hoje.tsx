@@ -54,9 +54,9 @@ export default function Hoje() {
   }, [tarefas, filtro, user?.id]);
 
   return (
-    <div ref={listaRef} className="mx-auto max-w-2xl space-y-7">
-      <div>
-        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Hoje</h1>
+    <div ref={listaRef} className="mx-auto grid max-w-2xl gap-7 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start xl:gap-10">
+      <div className="order-1 xl:col-span-2">
+        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight lg:text-4xl">Hoje</h1>
         <p className="text-sm text-muted-foreground">
           {grupos.totalPendentesHoje === 0
             ? 'Nada pendente. Dia limpo 💛'
@@ -64,16 +64,30 @@ export default function Hoje() {
         </p>
       </div>
 
-      <StreakBadge />
-      <AvisosCutucadas />
-      <CardAtivarPush />
-      <CapturaRapida />
-      {(() => {
-        const g = (gruposDoUsuario ?? []).find((x) => x.id === filtro);
-        return g ? <MuralGrupo grupo={g} /> : null;
-      })()}
+      <aside className="order-2 space-y-4 xl:sticky xl:top-24 xl:col-start-2 xl:row-start-2">
+        <div className="hidden rounded-2xl border border-border/50 bg-card/45 p-5 backdrop-blur-xl xl:block">
+          <h2 className="font-serif text-lg font-medium">Resumo do dia</h2>
+          <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
+            <div><dt className="text-muted-foreground">Prioridades</dt><dd className="font-serif text-2xl">{grupos.prioridades.length}/3</dd></div>
+            <div><dt className="text-muted-foreground">Pra hoje</dt><dd className="font-serif text-2xl">{grupos.deHoje.length}</dd></div>
+            <div><dt className="text-muted-foreground">Atrasadas</dt><dd className="font-serif text-2xl">{grupos.atrasadas.length}</dd></div>
+            <div><dt className="text-muted-foreground">Feitas hoje</dt><dd className="font-serif text-2xl">{grupos.feitasHoje.length}</dd></div>
+          </dl>
+          <div className="mt-4 border-t border-border/50 pt-4"><StreakBadge /></div>
+        </div>
+        <div className="xl:hidden"><StreakBadge /></div>
+        <AvisosCutucadas />
+        <CardAtivarPush />
+        {(() => {
+          const g = (gruposDoUsuario ?? []).find((x) => x.id === filtro);
+          return g ? <MuralGrupo grupo={g} /> : null;
+        })()}
+      </aside>
 
-      <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="order-3 min-w-0 space-y-7 xl:col-start-1 xl:row-start-2">
+      <CapturaRapida />
+
+      <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {[
           { id: 'todas', rotulo: 'Todas' },
           { id: 'minhas', rotulo: 'Só minhas' },
@@ -121,6 +135,7 @@ export default function Hoje() {
           <PartyPopper className="h-4 w-4 text-amber-500" /> Tudo feito por hoje. Descansa sem culpa.
         </p>
       )}
+      </div>
     </div>
   );
 }

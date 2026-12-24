@@ -38,9 +38,9 @@ export default function Rotina() {
   }, [tarefas]);
 
   return (
-    <div ref={listaRef} className="mx-auto max-w-2xl space-y-7">
+    <div ref={listaRef} className="mx-auto max-w-2xl space-y-7 lg:max-w-none">
       <div>
-        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Rotina</h1>
+        <h1 className="font-serif text-[30px] lg:text-4xl font-medium leading-tight tracking-tight">Rotina</h1>
         <p className="text-sm text-muted-foreground">A semana de relance, sem virar planilha.</p>
       </div>
 
@@ -64,8 +64,9 @@ export default function Rotina() {
 
       {visao === 'semana' && (
         <>
+          <div className="grid gap-4 lg:grid-cols-2">
           {dias.map(({ data, tarefas: doDia }) => (
-            <section key={data} className="space-y-2.5">
+            <section key={data} className="space-y-2.5 rounded-2xl border border-border/40 bg-card/30 p-4 backdrop-blur-xl lg:min-h-40">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground capitalize">
                 {formatarData(data)}
                 {doDia.length > 0 && <span className="normal-case"> · {doDia.length}</span>}
@@ -79,6 +80,7 @@ export default function Rotina() {
               )}
             </section>
           ))}
+          </div>
 
           {recorrentes.length > 0 && (
             <section className="space-y-2.5 pt-3">
@@ -99,11 +101,11 @@ export default function Rotina() {
       <ModelosRotina />
 
       {visao === 'eisenhower' && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2 xl:gap-6">
           {QUADRANTES.map((q) => {
             const lista = pendentes.filter(q.filtro);
             return (
-              <section key={q.titulo} className="space-y-2.5">
+              <section key={q.titulo} className="space-y-2.5 rounded-3xl border border-border/40 bg-card/30 p-5 backdrop-blur-xl lg:min-h-72 lg:p-6">
                 <h2 className="font-serif text-base font-medium">
                   {q.titulo} <span className="text-xs font-normal text-muted-foreground">· {q.dica}</span>
                 </h2>

@@ -110,9 +110,9 @@ export default function Capturar() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7">
+    <div className="mx-auto max-w-2xl space-y-7 lg:max-w-3xl lg:rounded-3xl lg:border lg:border-border/50 lg:bg-card/35 lg:p-10 lg:backdrop-blur-xl">
       <div>
-        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Capturar</h1>
+        <h1 className="font-serif text-[30px] lg:text-4xl font-medium leading-tight tracking-tight">Capturar</h1>
         <p className="text-sm text-muted-foreground">Tira da cabeça, põe aqui. Sem categoria, sem formulário.</p>
       </div>
 
@@ -146,6 +146,7 @@ export default function Capturar() {
         </p>
       )}
 
+      <div className="grid gap-7 md:grid-cols-2">
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quando</p>
         <div className="flex flex-wrap items-center gap-2">
@@ -209,7 +210,9 @@ export default function Capturar() {
         </div>
       </div>
 
-      <Button onClick={salvar} disabled={!titulo.trim() || criar.isPending} className="w-full" size="lg">
+      </div>
+
+      <Button onClick={salvar} disabled={!titulo.trim() || criar.isPending} className="w-full lg:w-auto lg:px-10" size="lg">
         Anotar
       </Button>
       <p className="text-center text-xs text-muted-foreground">

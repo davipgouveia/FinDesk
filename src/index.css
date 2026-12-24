@@ -293,3 +293,22 @@ input, textarea, select { scroll-margin-top: 88px; scroll-margin-bottom: 120px; 
   .titulo-riscado { transition: none; }
   .anim-saindo, .anim-fade-saindo, .anim-sobe-saindo { transition: none; }
 }
+
+/* ===== Desktop/tablet: foco visível, hover e rolagem discreta ===== */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+::selection { background: hsl(38 92% 55% / 0.35); }
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.28);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--muted-foreground) / 0.45); }
+  ::-webkit-scrollbar-track { background: transparent; }
+}

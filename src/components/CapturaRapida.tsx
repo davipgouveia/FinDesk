@@ -54,6 +54,7 @@ export function CapturaRapida() {
     <div className="space-y-1.5">
       <div className="flex items-center gap-2 rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl p-2 shadow-sm">
         <input
+          id="captura-rapida"
           ref={inputRef}
           value={titulo}
           onChange={(e) => setTitulo(e.target.value)}
