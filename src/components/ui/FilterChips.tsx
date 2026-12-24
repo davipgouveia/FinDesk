@@ -14,7 +14,7 @@ function FilterChip({ label, value, activeValue, onClick }: FilterChipProps) {
     <button
       onClick={() => onClick(value)}
       className={cn(
-        "inline-flex items-center min-h-[44px] px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap",
+        "press inline-flex items-center min-h-[44px] px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap",
         isActive 
           ? "bg-marca text-white" 
           : "bg-secondary text-secondary-foreground hover:bg-secondary/80"

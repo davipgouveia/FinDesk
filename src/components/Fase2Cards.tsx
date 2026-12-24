@@ -22,8 +22,8 @@ export function StreakBadge() {
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       <span className="text-marca inline-flex items-center gap-1 font-semibold">
-        <Flame className="h-4 w-4" fill="currentColor" />
-        {atual} {atual === 1 ? 'dia' : 'dias'} seguidos
+        <Flame className="pulso-suave h-4 w-4" fill="currentColor" />
+        <span key={atual} className="numero-pop">{atual}</span> {atual === 1 ? 'dia' : 'dias'} seguidos
       </span>
       <span className="text-muted-foreground">
         {fezHoje ? 'hoje já conta 💛' : 'faz uma coisinha hoje pra manter 🔥'}
@@ -48,12 +48,12 @@ export function AvisosCutucadas() {
     grupos?.flatMap((g) => g.membros).find((m) => m.usuario_id === id)?.nome_exibicao ?? 'Alguém';
 
   return (
-    <div className={`${cardCls} space-y-2 ring-1 ring-pink-400/50`}>
+    <div className={`anim-sobe ${cardCls} space-y-2 ring-1 ring-pink-400/50`}>
       {recebidas.slice(0, 3).map((c) => {
         const tarefa = tarefas?.find((t) => t.id === c.tarefa_id);
         return (
           <p key={c.id} className="flex items-center gap-2 text-sm">
-            <Pointer className="h-4 w-4 shrink-0 text-pink-500" />
+            <Pointer className="cutucada-balanca h-4 w-4 shrink-0 text-pink-500" />
             <span className="min-w-0 flex-1">
               <strong>{nomeDe(c.de_id)}</strong> te cutucou 👀
               {tarefa ? <> — “{tarefa.titulo}”, e aí?</> : null}
@@ -167,7 +167,7 @@ export function CardAtivarPush() {
 
   if (dispensado || estado !== 'desativado') return null;
   return (
-    <div className={`${cardCls} space-y-2`}>
+    <div className={`anim-item ${cardCls} space-y-2`}>
       <p className="flex items-center gap-2 text-sm font-medium">
         <BellRing className="h-4 w-4 text-amber-500" /> Quer ser lembrado(a) de verdade?
       </p>

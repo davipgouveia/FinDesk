@@ -32,7 +32,7 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
       type="button"
       onClick={onClick}
       className={cn(
-        'flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors',
+        'press flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors',
         ativo ? 'bg-marca text-white' : 'bg-secondary text-muted-foreground hover:text-foreground',
       )}
     >

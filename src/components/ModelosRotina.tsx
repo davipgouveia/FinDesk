@@ -6,6 +6,7 @@ import { useAplicarModelo, useCriarModelo, useExcluirModelo, useModelos } from '
 import { useAuth } from '../contexts/AuthContext';
 import { hojeISO } from '../lib/datas';
 import { Button } from './ui/Button';
+import { Skeleton } from './ui/Skeleton';
 import { sileo as toast } from './ui/toast/toaster';
 import type { Modelo } from '../types';
 
@@ -76,7 +77,7 @@ export function ModelosRotina() {
         <LayoutTemplate className="h-3.5 w-3.5" /> Modelos de rotina
       </h2>
 
-      {isLoading && <p className="text-sm text-muted-foreground">Carregando modelos…</p>}
+      {isLoading && <Skeleton className="h-24 w-full" />}
 
       {(modelos ?? []).map((modelo) => {
         const grupo = modelo.grupo_id ? grupos?.find((g) => g.id === modelo.grupo_id) : undefined;

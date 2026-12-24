@@ -13,6 +13,7 @@ import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { MuralGrupo } from '../components/Fase2Cards';
+import { SkeletonTarefas } from '../components/ui/Skeleton';
 import { sileo as toast } from '../components/ui/toast/toaster';
 import type { GrupoCompleto } from '../types';
 
@@ -168,7 +169,7 @@ export default function Grupos() {
         </Card>
       </div>
 
-      {isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
+      {isLoading && <SkeletonTarefas linhas={2} />}
       {isError && (
         <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
           Não consegui carregar os grupos. Se o schema de grupos ainda não foi aplicado no
@@ -182,8 +183,8 @@ export default function Grupos() {
         </p>
       )}
 
-      {(grupos ?? []).map((grupo) => (
-        <Card key={grupo.id}>
+      {(grupos ?? []).map((grupo, i) => (
+        <Card key={grupo.id} className="anim-item card-hover" style={{ '--i': Math.min(i, 8) } as React.CSSProperties}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               {grupo.nome}

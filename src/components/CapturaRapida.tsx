@@ -78,7 +78,7 @@ export function CapturaRapida() {
           type="button"
           onClick={salvar}
           disabled={!titulo.trim() || criar.isPending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-marca text-white disabled:opacity-40"
+          className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-marca text-white disabled:opacity-40"
           aria-label="Adicionar tarefa"
         >
           <Plus className="h-5 w-5" />
@@ -89,7 +89,7 @@ export function CapturaRapida() {
           type="button"
           onClick={() => setUsarEntendido((v) => !v)}
           aria-pressed={usarEntendido}
-          className="flex min-h-11 w-full items-center gap-1.5 rounded-xl px-2 text-left text-xs text-muted-foreground"
+          className="anim-sobe press flex min-h-11 w-full items-center gap-1.5 rounded-xl px-2 text-left text-xs text-muted-foreground"
         >
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500" />
           {usarEntendido ? (

@@ -13,7 +13,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center rounded-xl text-sm font-medium ring-offset-background transition-transform transition-colors hover:scale-[1.02] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+          "press inline-flex items-center justify-center rounded-xl text-sm font-medium ring-offset-background active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
           {
             "bg-marca text-white shadow-[0_6px_20px_-8px_rgba(236,72,153,0.55)] hover:opacity-95": variant === "default",
             "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90": variant === "destructive",

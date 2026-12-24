@@ -154,3 +154,142 @@ input, textarea, select { scroll-margin-top: 88px; scroll-margin-bottom: 120px; 
 @media (prefers-reduced-motion: reduce) {
   .tema-icone { animation: none; }
 }
+
+/* ===== Animações leves estilo framer-motion, em CSS puro =====
+   Só transform/opacity (60fps no mobile), 150–300ms, easing natural.
+   Sem custo de bundle: framer-motion segue lazy só no toast. */
+:root {
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1); /* easeOutQuint-ish */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* leve overshoot */
+}
+
+/* Troca de tela/aba: fade + slide vertical curto */
+@keyframes anim-pagina {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-pagina { animation: anim-pagina 0.26s var(--ease-suave) both; }
+
+/* Entrada de item de lista (stagger via --i inline, teto no componente) */
+@keyframes anim-item {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-item {
+  animation: anim-item 0.3s var(--ease-suave) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+/* Item saindo (excluir/adiar): desliza e some antes da mutação */
+.anim-saindo {
+  opacity: 0 !important;
+  transform: translateX(24px) scale(0.98) !important;
+  transition: opacity 0.2s ease-in, transform 0.2s ease-in !important;
+  pointer-events: none;
+}
+
+/* Modal/sheet/banner: sobe com fade; fundo só fade */
+@keyframes anim-sobe {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-sobe { animation: anim-sobe 0.28s var(--ease-suave) both; }
+@keyframes anim-desce {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-desce { animation: anim-desce 0.28s var(--ease-suave) both; }
+@keyframes anim-fade { from { opacity: 0; } to { opacity: 1; } }
+.anim-fade { animation: anim-fade 0.22s ease-out both; }
+.anim-fade-saindo { opacity: 0; transition: opacity 0.2s ease-in; }
+.anim-sobe-saindo {
+  opacity: 0; transform: translateY(14px) scale(0.98);
+  transition: opacity 0.2s ease-in, transform 0.2s ease-in;
+}
+
+/* Press feedback + hover só onde há mouse de verdade */
+.press { transition: transform 0.14s var(--ease-suave), background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease; }
+.press:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .card-hover { transition: transform 0.22s var(--ease-suave), border-color 0.22s ease; }
+  .card-hover:hover { transform: translateY(-2px); }
+}
+
+/* Check da tarefa: círculo dá um pop e o traço se desenha */
+@keyframes check-pop {
+  0% { transform: scale(0.8); }
+  55% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.check-pop { animation: check-pop 0.32s var(--ease-pop) both; }
+.check-desenha path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: splash-check 0.3s ease-out 0.08s forwards;
+}
+
+/* Riscado animado do título concluído (linha cresce da esquerda) */
+.titulo-riscado {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 1.5px;
+  transition: background-size 0.35s var(--ease-suave) 0.1s;
+}
+.titulo-riscado[data-feita="true"] { background-size: 100% 1.5px; }
+
+/* Micro-celebrações discretas (B+D calmo, sem carnaval) */
+@keyframes pulso-suave {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+.pulso-suave { animation: pulso-suave 2.4s ease-in-out infinite; transform-origin: center; }
+@keyframes numero-pop {
+  0% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.numero-pop { display: inline-block; animation: numero-pop 0.35s var(--ease-pop) both; }
+@keyframes coracao-flutua {
+  0% { opacity: 0; transform: translateY(2px) scale(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-16px) scale(1.1); }
+}
+.coracao-flutua { animation: coracao-flutua 0.7s ease-out both; }
+@keyframes cutucada-balanca {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-14deg) translateX(2px); }
+  65% { transform: rotate(10deg); }
+}
+.cutucada-balanca { animation: cutucada-balanca 0.45s ease-in-out both; }
+
+/* Skeleton suave (shimmer só com opacity/transform via gradiente móvel) */
+@keyframes skeleton-brilho {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.skeleton {
+  position: relative; overflow: hidden;
+  background-color: hsl(var(--secondary) / 0.55);
+}
+.skeleton::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.06), transparent);
+  animation: skeleton-brilho 1.4s ease-in-out infinite;
+}
+
+/* Splash: saída casa com a entrada da tela (fade + leve recuo) */
+.splash-saindo { opacity: 0; transform: scale(0.985); }
+.splash-transicao { transition: opacity 0.35s ease-out, transform 0.35s var(--ease-suave); }
+
+/* Respeito total a quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .anim-pagina, .anim-item, .anim-sobe, .anim-desce, .anim-fade,
+  .check-pop, .check-desenha path, .pulso-suave, .numero-pop,
+  .coracao-flutua, .cutucada-balanca, .skeleton::after {
+    animation: none !important;
+  }
+  .press:active { transform: none; }
+  .card-hover:hover { transform: none; }
+  .titulo-riscado { transition: none; }
+  .anim-saindo, .anim-fade-saindo, .anim-sobe-saindo { transition: none; }
+}

@@ -6,7 +6,7 @@ export default function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-tela w-full flex-col items-center justify-center bg-background px-4 text-center">
+    <div className="anim-pagina flex min-h-tela w-full flex-col items-center justify-center bg-background px-4 text-center">
       <div className="space-y-6 max-w-md">
         <h1 className="font-serif text-9xl font-medium text-muted-foreground/25 tracking-tight">
           404

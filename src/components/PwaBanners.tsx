@@ -34,6 +34,7 @@ function dispensadoRecentemente(): boolean {
 export function BannerInstalar() {
   const [promptEvento, setPromptEvento] = useState<BeforeInstallPromptEvent | null>(null);
   const [visivel, setVisivel] = useState(false);
+  const [saindo, setSaindo] = useState(false);
 
   useEffect(() => {
     if (jaInstalado() || dispensadoRecentemente()) return;
@@ -66,7 +67,8 @@ export function BannerInstalar() {
 
   const dispensar = () => {
     localStorage.setItem(CHAVE_DISPENSA, String(Date.now()));
-    setVisivel(false);
+    setSaindo(true);
+    window.setTimeout(() => setVisivel(false), 200);
   };
 
   const instalar = async () => {
@@ -82,7 +84,7 @@ export function BannerInstalar() {
     <div
       role="dialog"
       aria-label="Instalar o Hoje Vai"
-      className="fixed inset-x-3 bottom-20 lg:bottom-6 lg:left-auto lg:right-6 lg:w-96 z-[60] rounded-2xl border bg-card text-card-foreground shadow-xl p-4 flex items-start gap-3"
+      className={`${saindo ? 'anim-sobe-saindo' : 'anim-sobe'} fixed inset-x-3 bottom-20 lg:bottom-6 lg:left-auto lg:right-6 lg:w-96 z-[60] rounded-2xl border bg-card text-card-foreground shadow-xl p-4 flex items-start gap-3`}
       style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
     >
       <Logo size={44} className="shrink-0 rounded-xl" />
@@ -95,7 +97,7 @@ export function BannerInstalar() {
             </p>
             <button
               onClick={instalar}
-              className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"
+              className="press mt-2.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"
             >
               <Download className="h-3.5 w-3.5" /> Instalar app
             </button>
@@ -139,7 +141,7 @@ export function BannerOffline() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-center text-xs font-semibold text-amber-950"
+      className="anim-desce fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-center text-xs font-semibold text-amber-950"
       style={{ paddingTop: 'calc(0.5rem + env(safe-area-inset-top))' }}
     >
       <WifiOff className="h-3.5 w-3.5 shrink-0" />

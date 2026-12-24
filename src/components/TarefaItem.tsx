@@ -19,12 +19,14 @@ interface Props {
   tarefa: Tarefa;
   totalPrioridades: number;
   mostrarData?: boolean;
+  /** Posição na lista, pro stagger de entrada (teto de 8). */
+  indice?: number;
 }
 
 const btnAcao =
-  'flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground';
+  'press flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground';
 
-export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Props) {
+export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true, indice = 0 }: Props) {
   const concluir = useConcluirTarefa();
   const reabrir = useReabrirTarefa();
   const adiar = useAdiarTarefa();
@@ -41,6 +43,9 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
   const podeExcluir = tarefa.dono_id === user?.id || grupo?.meu_papel === 'dono';
 
   const [adiando, setAdiando] = useState(false);
+  const [saindo, setSaindo] = useState(false);
+  const [cutucando, setCutucando] = useState(false);
+  const [coracaoKey, setCoracaoKey] = useState(0);
   const [fotoUrl, setFotoUrl] = useState<string | null>(null);
   const [fotoAberta, setFotoAberta] = useState(false);
   const [enviandoFoto, setEnviandoFoto] = useState(false);
@@ -69,9 +74,16 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
     atualizar.mutate({ id: tarefa.id, patch: { prioridade: !tarefa.prioridade } });
   };
 
+  /** Anima a saída do item e só então executa (respeita reduced-motion). */
+  const sairE = (acao: () => void) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { acao(); return; }
+    setSaindo(true);
+    window.setTimeout(acao, 200);
+  };
+
   const adiarPara = (destino: DestinoAdiar) => {
     setAdiando(false);
-    adiar.mutate(
+    sairE(() => adiar.mutate(
       { tarefa, destino },
       {
         onSuccess: () =>
@@ -79,9 +91,9 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
             destino === 'amanha' ? 'Adiada pra amanhã. Sem culpa, mas amanhã vai 💛'
               : destino === 'mais1h' ? 'Adiada por 1 horinha ⏰' : 'Adiada pra segunda 📅',
           ),
-        onError: () => toast.error('Não consegui adiar. Tenta de novo?'),
+        onError: () => { setSaindo(false); toast.error('Não consegui adiar. Tenta de novo?'); },
       },
-    );
+    ));
   };
 
   const aoEscolherFoto = async (arquivo: File | undefined) => {
@@ -100,10 +112,13 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
 
   return (
     <div
+      data-flip={tarefa.id}
+      style={{ '--i': Math.min(indice, 8) } as React.CSSProperties}
       className={cn(
-        'rounded-2xl border border-border/50 bg-card/45 backdrop-blur-xl px-3 py-3',
+        'anim-item card-hover rounded-2xl border border-border/50 bg-card/45 backdrop-blur-xl px-3 py-3 transition-opacity duration-300',
         feita && 'opacity-60',
         tarefa.prioridade && !feita && 'border-amber-400/50',
+        saindo && 'anim-saindo',
       )}
     >
       <div className="flex items-center gap-1.5">
@@ -112,17 +127,19 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
           aria-label={feita ? 'Reabrir tarefa' : 'Concluir tarefa'}
           onClick={() => (feita ? reabrir.mutate(tarefa) : concluir.mutate(tarefa))}
           className={cn(
-            'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+            'press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200',
             feita
-              ? 'border-transparent bg-marca text-white'
+              ? 'check-pop border-transparent bg-marca text-white'
               : 'border-muted-foreground/35 text-transparent hover:border-amber-400 hover:text-amber-400',
           )}
         >
-          <Check className="h-4 w-4" strokeWidth={3} />
+          <Check key={String(feita)} className={cn('h-4 w-4', feita && 'check-desenha')} strokeWidth={3} />
         </button>
 
         <div className="min-w-0 flex-1">
-          <p className={cn('truncate text-sm font-medium', feita && 'line-through')}>{tarefa.titulo}</p>
+          <p className="truncate text-sm font-medium">
+            <span className="titulo-riscado" data-feita={feita}>{tarefa.titulo}</span>
+          </p>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
             {mostrarData && (
               <span className={cn(atrasada && 'font-semibold text-red-500')}>
@@ -160,7 +177,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
             type="button"
             onClick={() => setFotoAberta(true)}
             aria-label="Ver foto da tarefa"
-            className="h-11 w-11 shrink-0 overflow-hidden rounded-xl"
+            className="press h-11 w-11 shrink-0 overflow-hidden rounded-xl"
           >
             <img src={fotoUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
           </button>
@@ -174,15 +191,17 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
                 aria-label="Cutucar o grupo"
                 title="Cutucar: amor, e aí? 👀"
                 disabled={cutucar.isPending}
-                onClick={() =>
+                onClick={() => {
+                  setCutucando(true);
+                  window.setTimeout(() => setCutucando(false), 500);
                   cutucar.mutate(tarefa.id, {
                     onSuccess: () => toast.success('Cutucada enviada 👀'),
                     onError: (e) => toast.warning(e instanceof Error ? e.message : 'Não deu pra cutucar agora.'),
-                  })
-                }
+                  });
+                }}
                 className={btnAcao}
               >
-                <Pointer className="h-4 w-4" />
+                <Pointer className={cn('h-4 w-4', cutucando && 'cutucada-balanca')} />
               </button>
             )}
             <button
@@ -202,7 +221,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
               onClick={alternarPrioridade}
               className={cn(btnAcao, tarefa.prioridade && 'text-amber-400 hover:text-amber-400')}
             >
-              <Star className="h-4 w-4" fill={tarefa.prioridade ? 'currentColor' : 'none'} />
+              <Star key={String(tarefa.prioridade)} className={cn('h-4 w-4', tarefa.prioridade && 'check-pop')} fill={tarefa.prioridade ? 'currentColor' : 'none'} />
             </button>
           </>
         )}
@@ -212,14 +231,23 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
             type="button"
             aria-label={minhaReacao ? 'Tirar reação' : 'Reagir com coração'}
             title="Reagir ❤️"
-            onClick={() =>
+            onClick={() => {
+              if (!minhaReacao) setCoracaoKey((k) => k + 1);
               alternarReacao.mutate(
                 { tarefaId: tarefa.id, minha: minhaReacao },
                 { onError: () => toast.error('Não consegui reagir agora.') },
-              )
-            }
-            className={cn(btnAcao, 'gap-1 px-2', minhaReacao && 'text-pink-500 hover:text-pink-500')}
+              );
+            }}
+            className={cn(btnAcao, 'relative gap-1 px-2', minhaReacao && 'text-pink-500 hover:text-pink-500')}
           >
+            {coracaoKey > 0 && (
+              <Heart
+                key={coracaoKey}
+                aria-hidden
+                className="coracao-flutua pointer-events-none absolute left-1/2 top-0 h-4 w-4 -translate-x-1/2 text-pink-500"
+                fill="currentColor"
+              />
+            )}
             <Heart className="h-4 w-4" fill={minhaReacao ? 'currentColor' : 'none'} />
             {reacoesDaTarefa.length > 0 && <span className="text-xs">{reacoesDaTarefa.length}</span>}
           </button>
@@ -250,7 +278,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
             type="button"
             aria-label="Excluir tarefa"
             title="Excluir"
-            onClick={() => excluir.mutate(tarefa)}
+            onClick={() => sairE(() => excluir.mutate(tarefa))}
             className={cn(btnAcao, 'hover:bg-destructive/10 hover:text-destructive')}
           >
             <Trash2 className="h-4 w-4" />
@@ -259,7 +287,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
       </div>
 
       {adiando && !feita && (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="anim-sobe mt-2 flex flex-wrap gap-2">
           {([
             ['mais1h', '+1h'],
             ['amanha', 'Amanhã'],
@@ -269,7 +297,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
               key={destino}
               type="button"
               onClick={() => adiarPara(destino)}
-              className="min-h-11 rounded-full bg-secondary px-4 text-xs font-medium text-foreground"
+              className="press min-h-11 rounded-full bg-secondary px-4 text-xs font-medium text-foreground"
             >
               {rotulo}
             </button>
@@ -279,12 +307,12 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true }: Pro
 
       {fotoAberta && fotoUrl && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          className="anim-fade fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-label="Foto da tarefa"
           onClick={() => setFotoAberta(false)}
         >
-          <img src={fotoUrl} alt={tarefa.titulo} className="max-h-[85dvh] max-w-full rounded-2xl object-contain" />
+          <img src={fotoUrl} alt={tarefa.titulo} className="anim-sobe max-h-[85dvh] max-w-full rounded-2xl object-contain" />
           <button
             type="button"
             aria-label="Fechar foto"

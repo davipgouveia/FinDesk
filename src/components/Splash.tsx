@@ -27,8 +27,8 @@ export function Splash() {
   return (
     <div
       aria-hidden
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center gap-5 bg-[#0a0f1e] transition-opacity duration-300 ${
-        saindo ? 'pointer-events-none opacity-0' : 'opacity-100'
+      className={`splash-transicao fixed inset-0 z-[100] flex flex-col items-center justify-center gap-5 bg-[#0a0f1e] ${
+        saindo ? 'splash-saindo pointer-events-none' : 'opacity-100'
       }`}
     >
       <Logo size={128} animado className="splash-logo drop-shadow-[0_16px_40px_rgba(236,72,153,0.35)]" />

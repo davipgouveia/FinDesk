@@ -5,6 +5,8 @@ import { TarefaItem } from '../components/TarefaItem';
 import { ModelosRotina } from '../components/ModelosRotina';
 import { formatarData, hojeISO, somarDias } from '../lib/datas';
 import { cn } from '../lib/utils';
+import { useFlip } from '../hooks/useFlip';
+import { SkeletonTarefas } from '../components/ui/Skeleton';
 import type { Tarefa } from '../types';
 
 type Visao = 'semana' | 'eisenhower';
@@ -19,6 +21,7 @@ const QUADRANTES: { titulo: string; dica: string; filtro: (t: Tarefa) => boolean
 export default function Rotina() {
   const { data: tarefas, isLoading } = useTarefas();
   const [visao, setVisao] = useState<Visao>('semana');
+  const listaRef = useFlip<HTMLDivElement>();
 
   const { dias, recorrentes, pendentes, totalPrioridades } = useMemo(() => {
     const hoje = hojeISO();
@@ -35,7 +38,7 @@ export default function Rotina() {
   }, [tarefas]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7">
+    <div ref={listaRef} className="mx-auto max-w-2xl space-y-7">
       <div>
         <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Rotina</h1>
         <p className="text-sm text-muted-foreground">A semana de relance, sem virar planilha.</p>
@@ -48,7 +51,7 @@ export default function Rotina() {
             type="button"
             onClick={() => setVisao(v)}
             className={cn(
-              'rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors',
+              'press min-h-11 rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors',
               visao === v ? 'bg-marca text-white' : 'bg-secondary text-muted-foreground hover:text-foreground',
             )}
           >
@@ -57,7 +60,7 @@ export default function Rotina() {
         ))}
       </div>
 
-      {isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
+      {isLoading && <SkeletonTarefas />}
 
       {visao === 'semana' && (
         <>
@@ -70,8 +73,8 @@ export default function Rotina() {
               {doDia.length === 0 ? (
                 <p className="text-xs text-muted-foreground/60">livre</p>
               ) : (
-                doDia.map((t) => (
-                  <TarefaItem key={t.id} tarefa={t} totalPrioridades={totalPrioridades} mostrarData={false} />
+                doDia.map((t, i) => (
+                  <TarefaItem key={t.id} tarefa={t} totalPrioridades={totalPrioridades} mostrarData={false} indice={i} />
                 ))
               )}
             </section>
@@ -82,8 +85,8 @@ export default function Rotina() {
               <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <Repeat className="h-3.5 w-3.5" /> Recorrentes ativas
               </h2>
-              {recorrentes.map((t) => (
-                <TarefaItem key={t.id} tarefa={t} totalPrioridades={totalPrioridades} />
+              {recorrentes.map((t, i) => (
+                <TarefaItem key={t.id} tarefa={t} totalPrioridades={totalPrioridades} indice={i} />
               ))}
               <p className="text-xs text-muted-foreground">
                 Ao concluir uma recorrente, a próxima ocorrência nasce sozinha.
@@ -107,8 +110,8 @@ export default function Rotina() {
                 {lista.length === 0 ? (
                   <p className="text-xs text-muted-foreground/60">vazio</p>
                 ) : (
-                  lista.map((t) => (
-                    <TarefaItem key={t.id} tarefa={t} totalPrioridades={totalPrioridades} />
+                  lista.map((t, i) => (
+                    <TarefaItem key={t.id} tarefa={t} totalPrioridades={totalPrioridades} indice={i} />
                   ))
                 )}
               </section>

@@ -38,7 +38,7 @@ export const AppLayout = () => {
                   key={item.href}
                   to={item.href}
                   className={cn(
-                    'flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                    'press flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                     isActive
                       ? 'bg-secondary/80 text-foreground'
                       : 'text-muted-foreground hover:bg-secondary hover:text-secondary-foreground',
@@ -76,7 +76,10 @@ export const AppLayout = () => {
         </header>
 
         <div className="px-5 py-6 sm:p-8 pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-10">
-          <Outlet />
+          {/* key por rota: cada tela entra com fade + slide curto */}
+          <div key={location.pathname} className="anim-pagina">
+            <Outlet />
+          </div>
         </div>
       </main>
 
@@ -90,14 +93,14 @@ export const AppLayout = () => {
                 key={item.href}
                 to={item.href}
                 className={cn(
-                  'flex flex-col items-center justify-center w-full h-full gap-1 transition-colors relative',
+                  'press flex flex-col items-center justify-center w-full h-full gap-1 transition-colors relative',
                   isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {isActive && (
-                  <span className="absolute top-0 h-[3px] w-8 rounded-b-full bg-marca" />
+                  <span className="anim-fade absolute top-0 h-[3px] w-8 rounded-b-full bg-marca" />
                 )}
-                <item.icon className={cn('h-5 w-5 mt-1 transition-transform', isActive && 'scale-110')} />
+                <item.icon className={cn('h-5 w-5 mt-1 transition-transform duration-200', isActive && 'scale-110')} />
                 <span className="text-[10px] font-medium tracking-wide">{item.name}</span>
               </Link>
             );

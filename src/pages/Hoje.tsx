@@ -7,6 +7,8 @@ import { CapturaRapida } from '../components/CapturaRapida';
 import { AvisosCutucadas, CardAtivarPush, MuralGrupo, StreakBadge } from '../components/Fase2Cards';
 import { TarefaItem } from '../components/TarefaItem';
 import { hojeISO } from '../lib/datas';
+import { useFlip } from '../hooks/useFlip';
+import { SkeletonTarefas } from '../components/ui/Skeleton';
 import { cn } from '../lib/utils';
 import type { Tarefa } from '../types';
 
@@ -18,8 +20,8 @@ function Secao({ titulo, tarefas, totalPrioridades }: { titulo: string; tarefas:
   return (
     <section className="space-y-2.5">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titulo}</h2>
-      {tarefas.map((t) => (
-        <TarefaItem key={t.id} tarefa={t} totalPrioridades={totalPrioridades} />
+      {tarefas.map((t, i) => (
+        <TarefaItem key={t.id} tarefa={t} totalPrioridades={totalPrioridades} indice={i} />
       ))}
     </section>
   );
@@ -30,6 +32,7 @@ export default function Hoje() {
   const { data: gruposDoUsuario } = useGrupos();
   const { user } = useAuth();
   const [filtro, setFiltro] = useState<Filtro>('todas');
+  const listaRef = useFlip<HTMLDivElement>();
 
   const grupos = useMemo(() => {
     const hoje = hojeISO();
@@ -51,7 +54,7 @@ export default function Hoje() {
   }, [tarefas, filtro, user?.id]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7">
+    <div ref={listaRef} className="mx-auto max-w-2xl space-y-7">
       <div>
         <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight">Hoje</h1>
         <p className="text-sm text-muted-foreground">
@@ -81,7 +84,7 @@ export default function Hoje() {
             type="button"
             onClick={() => setFiltro(f.id)}
             className={cn(
-              'flex min-h-11 shrink-0 items-center rounded-full px-3 text-xs font-medium transition-colors',
+              'press flex min-h-11 shrink-0 items-center rounded-full px-3 text-xs font-medium transition-colors',
               filtro === f.id ? 'bg-marca text-white' : 'bg-secondary text-muted-foreground hover:text-foreground',
             )}
           >
@@ -90,7 +93,7 @@ export default function Hoje() {
         ))}
       </div>
 
-      {isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
+      {isLoading && <SkeletonTarefas />}
       {isError && (
         <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
           Não consegui carregar as tarefas. Confere a conexão (e se o schema novo já foi aplicado no Supabase — ver README).
@@ -102,8 +105,8 @@ export default function Hoje() {
           <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-500">
             <Star className="h-3.5 w-3.5" fill="currentColor" /> Prioridades ({grupos.prioridades.length}/3)
           </h2>
-          {grupos.prioridades.map((t) => (
-            <TarefaItem key={t.id} tarefa={t} totalPrioridades={grupos.totalPrioridades} />
+          {grupos.prioridades.map((t, i) => (
+            <TarefaItem key={t.id} tarefa={t} totalPrioridades={grupos.totalPrioridades} indice={i} />
           ))}
         </section>
       )}
@@ -114,7 +117,7 @@ export default function Hoje() {
       <Secao titulo="Feitas hoje" tarefas={grupos.feitasHoje} totalPrioridades={grupos.totalPrioridades} />
 
       {!isLoading && grupos.totalPendentesHoje === 0 && grupos.feitasHoje.length > 0 && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <p className="anim-item flex items-center gap-2 text-sm text-muted-foreground">
           <PartyPopper className="h-4 w-4 text-amber-500" /> Tudo feito por hoje. Descansa sem culpa.
         </p>
       )}
