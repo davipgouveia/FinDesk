@@ -31,7 +31,7 @@ export async function enviarFotoTarefa(tarefaId: string, arquivo: File): Promise
   const blob = await comprimirFoto(arquivo);
   const { error } = await supabase.storage
     .from('fotos-tarefas')
-    .upload(caminho, blob, { contentType: 'image/jpeg', upsert: true });
+    .upload(caminho, blob, { contentType: blob.type || 'image/jpeg', upsert: true });
   if (error) throw error;
   const { error: erroTarefa } = await supabase
     .from('tarefas')

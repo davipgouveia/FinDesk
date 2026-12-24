@@ -47,6 +47,9 @@ export const api = {
    * (mesma regra, próxima data) — rotina não depende de lembrar de recriar.
    */
   async concluirTarefa(tarefa: Tarefa): Promise<{ proxima: Tarefa | null }> {
+    // Já feita (ex.: toque duplo ou os dois concluindo ao mesmo tempo):
+    // não conclui de novo nem duplica a próxima ocorrência recorrente.
+    if (tarefa.feito_em) return { proxima: null };
     const { data: userData } = await supabase.auth.getUser();
     await api.atualizarTarefa(tarefa.id, {
       feito_em: new Date().toISOString(),
