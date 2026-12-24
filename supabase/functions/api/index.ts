@@ -18,6 +18,8 @@
 //   GET   /grupos             (com codigo_convite, igual à tela Grupos)
 //   POST  /grupos             { nome, nome_exibicao? } → cria grupo,
 //                               dono = dono do token, devolve o código
+//   POST  /grupos/entrar      { codigo, nome_exibicao? } → entra no
+//                               grupo do código (idempotente)
 //   GET   /resumo             (hoje + atrasadas + streak)
 //   GET   /vapid-publica      (pública, sem token: chave pública do push)
 //   POST  /setup-push         (gera o par VAPID + segredo do cron no
@@ -267,6 +269,30 @@ Deno.serve(async (req: Request) => {
         throw erroMembro;
       }
       return json({ grupo }, 201);
+    }
+
+    // POST /grupos/entrar — entra com código de convite, mesmo
+    // efeito da RPC entrar_com_codigo do app. Idempotente: quem já
+    // é membro continua membro, sem duplicar nem trocar o papel.
+    if (metodo === 'POST' && rota.join('/') === 'grupos/entrar') {
+      const corpo = await req.json().catch(() => ({}));
+      const codigo = String(corpo?.codigo ?? '').trim().toUpperCase();
+      if (!codigo) return erro(400, 'Manda o código de convite 🙂');
+      const nomeExibicao = String(corpo?.nome_exibicao ?? '').trim().slice(0, 60) || 'Eu';
+      const { data: grupo } = await supabase
+        .from('grupos')
+        .select('id, nome, codigo_convite, created_at')
+        .eq('codigo_convite', codigo)
+        .maybeSingle();
+      if (!grupo) return erro(404, 'Código não encontrado. Confere se digitou certinho 🙂');
+      const { error: erroMembro } = await supabase
+        .from('grupo_membros')
+        .upsert(
+          [{ grupo_id: grupo.id, usuario_id: usuarioId, papel: 'membro', nome_exibicao: nomeExibicao }],
+          { onConflict: 'grupo_id,usuario_id', ignoreDuplicates: true },
+        );
+      if (erroMembro) throw erroMembro;
+      return json({ grupo });
     }
 
     // GET /resumo
