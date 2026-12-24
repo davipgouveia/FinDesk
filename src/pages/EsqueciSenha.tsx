@@ -59,7 +59,7 @@ export default function EsqueciSenha() {
                   <Input
                     id="email"
                     type="email"
-                    placeholder="voce@clinica.com.br"
+                    placeholder="voce@email.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -81,7 +81,7 @@ export default function EsqueciSenha() {
 
         <div className="absolute inset-0 flex flex-col justify-center px-16 text-white z-10">
           <div className="mb-8">
-            <img src="/logo-h-branca.png" alt="Findesk Logo" className="h-16 w-auto rounded-xl shadow-2xl" />
+            <img src="/logo-h-branca.png" alt="Rotina a dois" className="h-16 w-auto rounded-xl shadow-2xl" />
           </div>
           <h1 className="text-4xl font-bold mb-4 leading-tight">A plataforma moderna<br />para a saúde.</h1>
           <p className="text-lg text-emerald-100 max-w-md">Não se preocupe, recuperar o acesso é rápido e seguro.</p>

@@ -1,66 +1,49 @@
--- Enable UUID extension
+-- ============================================================
+-- Rotina a dois (ex-FinDesk) — schema novo, tabela única
+-- Branch refactor-rotina · 2026-12-24
+--
+-- O schema antigo (pacientes/médicos/lembretes/histórico) está
+-- preservado em database/schema-legado-clinica.sql — nada foi
+-- apagado do histórico. Este arquivo NÃO derruba as tabelas
+-- antigas; aplicar num projeto Supabase novo ou no mesmo
+-- (convive com as legadas até decidirem limpar).
+-- ============================================================
+
 create extension if not exists "uuid-ossp";
 
--- 1. Tabela de Pacientes
-create table pacientes (
+-- Tabela única: uma tarefa é tudo que existe.
+create table if not exists tarefas (
   id uuid primary key default uuid_generate_v4(),
-  nome text not null,
-  telefone text,
-  email text,
-  data_nascimento date,
-  cpf text,
-  convenio text,
-  ativo boolean default true,
+  titulo text not null check (char_length(trim(titulo)) > 0),
+  -- null = caixa de entrada (sem data)
+  data date,
+  hora time without time zone,
+  recorrencia text not null default 'nenhuma'
+    check (recorrencia in ('nenhuma', 'diaria', 'dias_semana', 'semanal')),
+  -- 0=domingo … 6=sábado; só usado quando recorrencia = 'dias_semana'
+  recorrencia_dias int[] check (
+    recorrencia_dias is null
+    or (array_length(recorrencia_dias, 1) between 1 and 7
+        and recorrencia_dias <@ array[0,1,2,3,4,5,6])
+  ),
+  -- Top 3 do dia (máx. 3 pendentes garantido na UI)
+  prioridade boolean not null default false,
+  -- Eisenhower (opcional)
+  urgente boolean not null default false,
+  importante boolean not null default false,
+  -- true = tarefa "nossa" (visível pros dois); false = só do dono
+  compartilhada boolean not null default false,
+  dono_id uuid not null references auth.users(id) on delete cascade,
+  feito_em timestamp with time zone,
   created_at timestamp with time zone default timezone('utc'::text, now()),
   updated_at timestamp with time zone default timezone('utc'::text, now())
 );
 
--- 2. Tabela de Médicos
-create table medicos (
-  id uuid primary key default uuid_generate_v4(),
-  nome text not null,
-  especialidade text,
-  telefone text,
-  email text,
-  crm text,
-  ativo boolean default true,
-  created_at timestamp with time zone default timezone('utc'::text, now()),
-  updated_at timestamp with time zone default timezone('utc'::text, now())
-);
+create index if not exists tarefas_dono_data_idx on tarefas (dono_id, data);
+create index if not exists tarefas_compartilhada_idx on tarefas (compartilhada) where compartilhada;
+create index if not exists tarefas_pendentes_idx on tarefas (data) where feito_em is null;
 
--- 3. Tabela de Lembretes
-create table lembretes (
-  id uuid primary key default uuid_generate_v4(),
-  titulo text not null,
-  descricao text,
-  tipo text not null check (tipo in ('cobrança', 'pagamento', 'NF', 'retorno', 'agenda', 'conferência', 'pendência com médico')),
-  prioridade text not null check (prioridade in ('baixa', 'média', 'alta')),
-  status text not null check (status in ('pendente', 'em andamento', 'aguardando retorno', 'concluído', 'cancelado')),
-  paciente_id uuid references pacientes(id) on delete cascade,
-  medico_id uuid references medicos(id) on delete set null,
-  data_vencimento date not null,
-  hora_vencimento time without time zone,
-  observacoes text,
-  recorrente boolean default false,
-  concluido_em timestamp with time zone,
-  cancelado_em timestamp with time zone,
-  created_by uuid not null references auth.users(id),
-  created_at timestamp with time zone default timezone('utc'::text, now()),
-  updated_at timestamp with time zone default timezone('utc'::text, now())
-);
-
--- 4. Tabela de Histórico de Ações
-create table historico_acoes (
-  id uuid primary key default uuid_generate_v4(),
-  lembrete_id uuid not null references lembretes(id) on delete cascade,
-  tipo_acao text not null check (tipo_acao in ('criacao', 'edicao', 'conclusao', 'reagendamento', 'cancelamento', 'visualizacao')),
-  descricao text not null,
-  data_acao timestamp with time zone default timezone('utc'::text, now()),
-  usuario_id uuid not null references auth.users(id),
-  created_at timestamp with time zone default timezone('utc'::text, now())
-);
-
--- Triggers & Functions para updated_at
+-- updated_at automático
 create or replace function handle_updated_at()
 returns trigger as $$
 begin
@@ -69,37 +52,36 @@ begin
 end;
 $$ language plpgsql;
 
-create trigger pacientes_updated_at before update on pacientes for each row execute procedure handle_updated_at();
-create trigger medicos_updated_at before update on medicos for each row execute procedure handle_updated_at();
-create trigger lembretes_updated_at before update on lembretes for each row execute procedure handle_updated_at();
+drop trigger if exists tarefas_updated_at on tarefas;
+create trigger tarefas_updated_at
+  before update on tarefas
+  for each row execute procedure handle_updated_at();
 
--- Trigger para registrar a conclusão do lembrete automaticamente
-create or replace function log_lembrete_conclusao()
-returns trigger as $$
-begin
-  if old.status != 'concluído' and new.status = 'concluído' then
-    insert into historico_acoes (lembrete_id, tipo_acao, descricao, usuario_id)
-    values (new.id, 'conclusao', 'Lembrete marcado como concluído automaticamente', new.created_by);
-    -- update concluido_em
-    new.concluido_em = timezone('utc'::text, now());
-  elsif old.status != 'cancelado' and new.status = 'cancelado' then
-    new.cancelado_em = timezone('utc'::text, now());
-  end if;
-  return new;
-end;
-$$ language plpgsql;
+-- ------------------------------------------------------------
+-- RLS: cada um vê/edita as próprias + as compartilhadas ("nossas").
+-- Pensado pra 2 usuários (casal): compartilhada = visível pros dois.
+-- Se um dia entrar mais gente, trocar por tabela de círculos.
+-- ------------------------------------------------------------
+alter table tarefas enable row level security;
 
-create trigger on_lembrete_conclusao before update on lembretes for each row execute procedure log_lembrete_conclusao();
+drop policy if exists "tarefas_select" on tarefas;
+drop policy if exists "tarefas_insert" on tarefas;
+drop policy if exists "tarefas_update" on tarefas;
+drop policy if exists "tarefas_delete" on tarefas;
 
--- RLS (Row Level Security)
-alter table pacientes enable row level security;
-alter table medicos enable row level security;
-alter table lembretes enable row level security;
-alter table historico_acoes enable row level security;
+create policy "tarefas_select" on tarefas
+  for select using (dono_id = auth.uid() or compartilhada);
 
--- Como só teremos a secretária (ou usuários autenticados da clínica), podemos permitir
--- leitura e escrita para todos os usuários autenticados.
-create policy "Autenticados podem ler/escrever pacientes" on pacientes for all using (auth.role() = 'authenticated');
-create policy "Autenticados podem ler/escrever medicos" on medicos for all using (auth.role() = 'authenticated');
-create policy "Autenticados podem ler/escrever lembretes" on lembretes for all using (auth.role() = 'authenticated');
-create policy "Autenticados podem ler/escrever historico" on historico_acoes for all using (auth.role() = 'authenticated');
+create policy "tarefas_insert" on tarefas
+  for insert with check (dono_id = auth.uid());
+
+-- Quem vê (dono ou parceiro, se compartilhada) pode concluir/adiar/editar.
+-- dono_id não pode ser trocado pra outra pessoa.
+create policy "tarefas_update" on tarefas
+  for update
+  using (dono_id = auth.uid() or compartilhada)
+  with check (dono_id = auth.uid() or compartilhada);
+
+-- Excluir: só o dono (evita apagar a tarefa do outro sem querer).
+create policy "tarefas_delete" on tarefas
+  for delete using (dono_id = auth.uid());

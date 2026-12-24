@@ -1,62 +1,39 @@
-export type StatusLembrete = 'pendente' | 'em andamento' | 'aguardando retorno' | 'concluído' | 'cancelado';
-export type PrioridadeLembrete = 'baixa' | 'média' | 'alta';
-export type TipoLembrete = 'cobrança' | 'pagamento' | 'NF' | 'retorno' | 'agenda' | 'conferência' | 'pendência com médico';
+// Modelo único do app de rotina (refactor-rotina).
+// Uma tarefa é tudo que existe: sem paciente, sem médico, sem categoria obrigatória.
 
-export interface Paciente {
-  id: string;
-  nome: string;
-  telefone?: string;
-  email?: string;
-  data_nascimento?: string;
-  cpf?: string;
-  convenio?: string;
-  ativo: boolean;
-  created_at: string;
-  updated_at: string;
-}
+export type Recorrencia = 'nenhuma' | 'diaria' | 'dias_semana' | 'semanal';
 
-export interface Medico {
-  id: string;
-  nome: string;
-  especialidade?: string;
-  telefone?: string;
-  email?: string;
-  crm?: string;
-  ativo: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface Lembrete {
+export interface Tarefa {
   id: string;
   titulo: string;
-  descricao?: string;
-  tipo: TipoLembrete;
-  prioridade: PrioridadeLembrete;
-  status: StatusLembrete;
-  paciente_id?: string;
-  medico_id?: string;
-  data_vencimento: string;
-  hora_vencimento?: string;
-  observacoes?: string;
-  recorrente: boolean;
-  concluido_em?: string;
-  cancelado_em?: string;
-  created_by: string;
+  /** Data (YYYY-MM-DD) ou null = caixa de entrada / sem data. */
+  data: string | null;
+  /** Hora (HH:MM:SS) opcional. */
+  hora: string | null;
+  recorrencia: Recorrencia;
+  /** Dias da semana (0=domingo … 6=sábado) quando recorrencia = 'dias_semana'. */
+  recorrencia_dias: number[] | null;
+  /** Top 3 do dia (máx. 3 pendentes, garantido na UI). */
+  prioridade: boolean;
+  /** Eisenhower (opcional). */
+  urgente: boolean;
+  importante: boolean;
+  /** true = tarefa "nossa" (visível pros dois); false = só do dono. */
+  compartilhada: boolean;
+  dono_id: string;
+  feito_em: string | null;
   created_at: string;
   updated_at: string;
-  
-  // Relações que faremos fetch junto:
-  pacientes?: Paciente;
-  medicos?: Medico;
 }
 
-export interface HistoricoAcao {
-  id: string;
-  lembrete_id: string;
-  tipo_acao: 'criacao' | 'edicao' | 'conclusao' | 'reagendamento' | 'cancelamento' | 'visualizacao';
-  descricao: string;
-  data_acao: string;
-  usuario_id: string;
-  created_at: string;
+export interface NovaTarefa {
+  titulo: string;
+  data?: string | null;
+  hora?: string | null;
+  recorrencia?: Recorrencia;
+  recorrencia_dias?: number[] | null;
+  prioridade?: boolean;
+  urgente?: boolean;
+  importante?: boolean;
+  compartilhada?: boolean;
 }

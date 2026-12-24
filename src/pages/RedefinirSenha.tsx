@@ -42,7 +42,7 @@ export default function RedefinirSenha() {
       toast.error('Erro ao atualizar a senha. ' + error.message);
     } else {
       toast.success('Senha atualizada com sucesso! Você já pode acessar sua conta.');
-      navigate('/dashboard');
+      navigate('/hoje');
     }
     setLoading(false);
   };
@@ -51,12 +51,12 @@ export default function RedefinirSenha() {
     <div className="flex min-h-screen w-full bg-slate-50 dark:bg-slate-950 items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8 bg-white dark:bg-slate-900 p-10 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800">
         <div>
-          <img src="/logo-h-branca.png" alt="Findesk Logo" className="mx-auto h-12 w-auto" />
+          <img src="/logo-h-branca.png" alt="Rotina a dois" className="mx-auto h-12 w-auto" />
           <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Redefina sua Senha
           </h2>
           <p className="mt-2 text-center text-sm text-slate-600 dark:text-slate-400">
-            Digite a nova senha que deseja usar para acessar o FinDesk.
+            Digite a nova senha que deseja usar para acessar o Rotina a dois.
           </p>
         </div>
 

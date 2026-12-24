@@ -1,0 +1,162 @@
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Heart } from 'lucide-react';
+import { useCriarTarefa } from '../hooks/useTarefas';
+import { hojeISO, nomeDia, somarDias } from '../lib/datas';
+import { cn } from '../lib/utils';
+import { Button } from '../components/ui/Button';
+import { sileo as toast } from '../components/ui/toast/toaster';
+import type { Recorrencia } from '../types';
+
+type Quando = 'hoje' | 'amanha' | 'semana' | 'sem-data';
+
+const CHIPS_QUANDO: { id: Quando; rotulo: string }[] = [
+  { id: 'hoje', rotulo: 'Hoje' },
+  { id: 'amanha', rotulo: 'Amanhã' },
+  { id: 'semana', rotulo: 'Em 1 semana' },
+  { id: 'sem-data', rotulo: 'Sem data' },
+];
+
+const CHIPS_RECORRENCIA: { id: Recorrencia; rotulo: string }[] = [
+  { id: 'nenhuma', rotulo: 'Uma vez' },
+  { id: 'diaria', rotulo: 'Todo dia' },
+  { id: 'dias_semana', rotulo: 'Dias da semana' },
+  { id: 'semanal', rotulo: 'Toda semana' },
+];
+
+function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+        ativo ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+export default function Capturar() {
+  const [titulo, setTitulo] = useState('');
+  const [quando, setQuando] = useState<Quando>('hoje');
+  const [hora, setHora] = useState('');
+  const [recorrencia, setRecorrencia] = useState<Recorrencia>('nenhuma');
+  const [dias, setDias] = useState<number[]>([]);
+  const [nossa, setNossa] = useState(false);
+  const [urgente, setUrgente] = useState(false);
+  const [importante, setImportante] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const criar = useCriarTarefa();
+
+  const dataDe = (): string | null => {
+    if (quando === 'hoje') return hojeISO();
+    if (quando === 'amanha') return somarDias(hojeISO(), 1);
+    if (quando === 'semana') return somarDias(hojeISO(), 7);
+    return null;
+  };
+
+  const salvar = () => {
+    const t = titulo.trim();
+    if (!t) return;
+    if (recorrencia === 'dias_semana' && dias.length === 0) {
+      toast.warning('Escolhe pelo menos um dia da semana 🙂');
+      return;
+    }
+    criar.mutate(
+      {
+        titulo: t,
+        data: dataDe(),
+        hora: hora || null,
+        recorrencia,
+        recorrencia_dias: recorrencia === 'dias_semana' ? dias : null,
+        compartilhada: nossa,
+        urgente,
+        importante,
+      },
+      {
+        onSuccess: () => toast.success('Anotado ✓ Pode capturar a próxima.'),
+        onError: () => toast.error('Não consegui salvar. Tenta de novo?'),
+      },
+    );
+    setTitulo('');
+    inputRef.current?.focus();
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-5">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Capturar</h1>
+        <p className="text-sm text-muted-foreground">Tira da cabeça, põe aqui. Sem categoria, sem formulário.</p>
+      </div>
+
+      <input
+        ref={inputRef}
+        autoFocus
+        value={titulo}
+        onChange={(e) => setTitulo(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && salvar()}
+        placeholder="O que precisa ser feito?"
+        className="w-full rounded-2xl border border-white/40 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl px-4 py-4 text-base outline-none placeholder:text-muted-foreground shadow-sm focus:ring-2 focus:ring-ring"
+      />
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quando</p>
+        <div className="flex flex-wrap items-center gap-2">
+          {CHIPS_QUANDO.map((c) => (
+            <Chip key={c.id} ativo={quando === c.id} onClick={() => setQuando(c.id)}>{c.rotulo}</Chip>
+          ))}
+          <input
+            type="time"
+            value={hora}
+            onChange={(e) => setHora(e.target.value)}
+            className="rounded-full bg-secondary px-3 py-1.5 text-xs text-foreground outline-none"
+            aria-label="Hora (opcional)"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Repete?</p>
+        <div className="flex flex-wrap gap-2">
+          {CHIPS_RECORRENCIA.map((c) => (
+            <Chip key={c.id} ativo={recorrencia === c.id} onClick={() => setRecorrencia(c.id)}>{c.rotulo}</Chip>
+          ))}
+        </div>
+        {recorrencia === 'dias_semana' && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+              <Chip
+                key={d}
+                ativo={dias.includes(d)}
+                onClick={() => setDias((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))}
+              >
+                {nomeDia(d).slice(0, 3)}
+              </Chip>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Detalhes (opcional)</p>
+        <div className="flex flex-wrap gap-2">
+          <Chip ativo={nossa} onClick={() => setNossa(!nossa)}>
+            <span className="inline-flex items-center gap-1"><Heart className="h-3 w-3" /> Nossa (dos dois)</span>
+          </Chip>
+          <Chip ativo={urgente} onClick={() => setUrgente(!urgente)}>Urgente</Chip>
+          <Chip ativo={importante} onClick={() => setImportante(!importante)}>Importante</Chip>
+        </div>
+      </div>
+
+      <Button onClick={salvar} disabled={!titulo.trim() || criar.isPending} className="w-full" size="lg">
+        Anotar
+      </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        Enter também salva. Depois é só olhar a tela <Link to="/hoje" className="underline">Hoje</Link>.
+      </p>
+    </div>
+  );
+}

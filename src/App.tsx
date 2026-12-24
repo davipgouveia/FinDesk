@@ -14,19 +14,11 @@ import Login from './pages/Login';
 import Cadastro from './pages/Cadastro';
 import EsqueciSenha from './pages/EsqueciSenha';
 import RedefinirSenha from './pages/RedefinirSenha';
-import Dashboard from './pages/Dashboard';
-import Pendencias from './pages/Pendencias';
-import LembreteForm from './pages/LembreteForm';
-import LembreteDetail from './pages/LembreteDetail';
-import Pacientes from './pages/Pacientes';
-import PacientesForm from './pages/PacientesForm';
-import PacienteDetail from './pages/PacienteDetail';
-import Relatorios from './pages/Relatorios';
-import Medicos from './pages/Medicos';
-import MedicosForm from './pages/MedicosForm';
+import Hoje from './pages/Hoje';
+import Capturar from './pages/Capturar';
+import Rotina from './pages/Rotina';
 import Configuracoes from './pages/Configuracoes';
 import NotFound from './pages/NotFound';
-import Calendario from './pages/Calendario';
 import { ThemeToggleFloat } from './components/ui/ThemeToggleFloat';
 
 const queryClient = new QueryClient({
@@ -56,20 +48,14 @@ function App() {
             <Route path="/redefinir-senha" element={<RedefinirSenha />} />
 
             <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-              <Route index element={<Navigate to="/dashboard" replace />} />
-              <Route path="dashboard" element={<Dashboard />} />
-              <Route path="pendencias" element={<Pendencias />} />
-              <Route path="calendario" element={<Calendario />} />
-              <Route path="lembretes/novo" element={<LembreteForm />} />
-              <Route path="lembretes/:id/editar" element={<LembreteForm />} />
-              <Route path="pendencias/:id" element={<LembreteDetail />} />
-              <Route path="pacientes" element={<Pacientes />} />
-              <Route path="pacientes/novo" element={<PacientesForm />} />
-              <Route path="pacientes/:id" element={<PacienteDetail />} />
-              <Route path="medicos" element={<Medicos />} />
-              <Route path="medicos/novo" element={<MedicosForm />} />
-              <Route path="relatorios" element={<Relatorios />} />
+              <Route index element={<Navigate to="/hoje" replace />} />
+              <Route path="hoje" element={<Hoje />} />
+              <Route path="capturar" element={<Capturar />} />
+              <Route path="rotina" element={<Rotina />} />
               <Route path="configuracoes" element={<Configuracoes />} />
+              {/* Rotas legadas do FinDesk clínica */}
+              <Route path="dashboard" element={<Navigate to="/hoje" replace />} />
+              <Route path="pendencias" element={<Navigate to="/hoje" replace />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

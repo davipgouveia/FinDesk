@@ -1,11 +1,11 @@
 {
-  "name": "FinDesk",
-  "short_name": "FinDesk",
+  "name": "Rotina a dois",
+  "short_name": "Rotina",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "description": "Gestão e Lembretes",
+  "description": "Tarefas e rotina simples pra dois",
   "icons": [
     {
       "src": "/icon-colorido.png",

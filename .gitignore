@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Env (nunca commitar chaves)
+.env
+.env.*
+!.env.example
