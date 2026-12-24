@@ -31,7 +31,18 @@ function useMutacaoTarefa<TArgs>(
 }
 
 export function useCriarTarefa() {
-  return useMutacaoTarefa((nova: NovaTarefa) => api.criarTarefa(nova));
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (nova: NovaTarefa) => api.criarTarefa(nova),
+    // Offline a tarefa já nasce com id definitivo e entra na lista na
+    // hora; a fila sincroniza com o banco quando a internet voltar.
+    onSuccess: (tarefa) => {
+      qc.setQueryData<Tarefa[]>(TAREFAS_KEY, (lista) =>
+        lista && !lista.some((x) => x.id === tarefa.id) ? [...lista, tarefa] : lista,
+      );
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: TAREFAS_KEY }),
+  });
 }
 
 export function useConcluirTarefa() {

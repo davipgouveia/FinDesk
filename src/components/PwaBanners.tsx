@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Download, Share, WifiOff, X } from 'lucide-react';
+import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
 import { Logo } from './Logo';
+import { aoMudarFila, pendentesOffline } from '../lib/filaOffline';
 
 const CHAVE_DISPENSA = 'hoje-vai-instalar-dispensado-em';
 const DIAS_PRA_RELEMBRAR = 14;
@@ -120,23 +121,27 @@ export function BannerInstalar() {
   );
 }
 
-/** Aviso quando cai a conexão: o shell abre offline, mas os dados
- *  (Supabase) precisam de rede — melhor dizer isso do que falhar calado. */
+/** Aviso de conexão: offline o app segue funcionando (dados do cache
+ *  + fila de sincronização); online com fila pendente, mostra que tá
+ *  sincronizando. */
 export function BannerOffline() {
   const [offline, setOffline] = useState(() => !navigator.onLine);
+  const [pendentes, setPendentes] = useState(() => pendentesOffline());
 
   useEffect(() => {
     const caiu = () => setOffline(true);
     const voltou = () => setOffline(false);
     window.addEventListener('offline', caiu);
     window.addEventListener('online', voltou);
+    const parar = aoMudarFila(setPendentes);
     return () => {
       window.removeEventListener('offline', caiu);
       window.removeEventListener('online', voltou);
+      parar();
     };
   }, []);
 
-  if (!offline) return null;
+  if (!offline && pendentes === 0) return null;
 
   return (
     <div
@@ -144,8 +149,18 @@ export function BannerOffline() {
       className="anim-desce fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-center text-xs font-semibold text-amber-950"
       style={{ paddingTop: 'calc(0.5rem + env(safe-area-inset-top))' }}
     >
-      <WifiOff className="h-3.5 w-3.5 shrink-0" />
-      Sem internet — dá pra ver o que já carregou, mas salvar precisa de conexão.
+      {offline ? (
+        <>
+          <WifiOff className="h-3.5 w-3.5 shrink-0" />
+          Sem internet — pode usar normal, sincroniza quando voltar
+          {pendentes > 0 ? ` (${pendentes} ${pendentes === 1 ? 'mudança esperando' : 'mudanças esperando'})` : ''}.
+        </>
+      ) : (
+        <>
+          <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" />
+          Sincronizando {pendentes} {pendentes === 1 ? 'mudança' : 'mudanças'}…
+        </>
+      )}
     </div>
   );
 }

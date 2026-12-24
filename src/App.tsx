@@ -31,12 +31,20 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 import { ThemeToggleFloat } from './components/ui/ThemeToggleFloat';
 import { Splash } from './components/Splash';
 import { BannerInstalar, BannerOffline } from './components/PwaBanners';
+import { sincronizarFila } from './services/api';
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      gcTime: 1000 * 60 * 60 * 24, // 24 hours
+      gcTime: 1000 * 60 * 60 * 24 * 7, // 7 dias (cache offline persistido)
       staleTime: 1000 * 5, // 5 seconds
+      // Offline: usa o cache persistido em vez de pausar/falhar.
+      networkMode: 'offlineFirst',
+    },
+    mutations: {
+      // Offline: a escrita roda mesmo assim e cai na fila de
+      // sincronização (services/api + lib/filaOffline).
+      networkMode: 'always',
     },
   },
 });
@@ -68,13 +76,25 @@ function App() {
     return () => document.removeEventListener('focusin', aoFocar);
   }, []);
 
+  // Fila offline: sincroniza ao abrir e sempre que a internet voltar.
+  useEffect(() => {
+    const sincronizar = () => {
+      sincronizarFila().then((feitas) => {
+        if (feitas > 0) queryClient.invalidateQueries();
+      });
+    };
+    sincronizar();
+    window.addEventListener('online', sincronizar);
+    return () => window.removeEventListener('online', sincronizar);
+  }, []);
+
   return (
     <ThemeProvider defaultTheme="dark" storageKey="findesk-theme">
       <Splash />
       <BannerOffline />
       <BannerInstalar />
       <ErrorBoundary>
-        <PersistQueryClientProvider client={queryClient} persistOptions={{ persister }}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: 1000 * 60 * 60 * 24 * 7 }}>
         <AuthProvider>
         <BrowserRouter>
           <Suspense fallback={<CarregandoTela />}>

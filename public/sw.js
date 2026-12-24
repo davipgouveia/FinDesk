@@ -8,7 +8,7 @@
    quando o controlador troca, então a atualização entra sozinha.
    Web Push: recebe da Edge Function `enviar-push` (VAPID) e o clique
    abre/foca o app na tela da tarefa. */
-const CACHE = 'hoje-vai-v3';
+const CACHE = 'hoje-vai-v4';
 const SHELL = [
   '/',
   '/manifest.json',
@@ -21,10 +21,19 @@ const SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      const cache = await caches.open(CACHE);
+      // Shell + todos os chunks do build (precache.json gerado no
+      // vite.config): o app inteiro abre offline, mesmo tela nunca
+      // visitada. Falha num arquivo não derruba a instalação.
+      let arquivos = [...SHELL];
+      try {
+        const resposta = await fetch('/precache.json', { cache: 'no-store' });
+        if (resposta.ok) arquivos = [...new Set([...arquivos, ...(await resposta.json())])];
+      } catch { /* sem manifesto, fica só o shell */ }
+      await Promise.allSettled(arquivos.map((url) => cache.add(url)));
+      await self.skipWaiting();
+    })(),
   );
 });
 
