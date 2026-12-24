@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Logo, NomeApp } from '../components/Logo';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Button } from '../components/ui/Button';
@@ -81,9 +82,9 @@ export default function EsqueciSenha() {
 
         <div className="absolute inset-0 flex flex-col justify-center px-16 text-white z-10">
           <div className="mb-8">
-            <img src="/logo-h-branca.png" alt="Rotina a dois" className="h-16 w-auto rounded-xl shadow-2xl" />
+            <div className="flex items-center gap-3"><Logo size={56} /><NomeApp className="text-3xl text-white" /></div>
           </div>
-          <h1 className="text-4xl font-bold mb-4 leading-tight">A plataforma moderna<br />para a saúde.</h1>
+          <h1 className="text-4xl font-bold mb-4 leading-tight">Um dia de cada vez,<br />juntos. 💛</h1>
           <p className="text-lg text-emerald-100 max-w-md">Não se preocupe, recuperar o acesso é rápido e seguro.</p>
         </div>
       </div>

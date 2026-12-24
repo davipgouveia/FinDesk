@@ -1,21 +1,27 @@
 {
-  "name": "Rotina a dois",
-  "short_name": "Rotina",
+  "name": "Feito a Dois",
+  "short_name": "Feito a Dois",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "description": "Tarefas e rotina simples pra dois",
+  "description": "Um dia de cada vez, juntos — tarefas e rotina simples pra dois",
   "icons": [
     {
-      "src": "/icon-colorido.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icon-colorido.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -20,6 +20,7 @@ import Rotina from './pages/Rotina';
 import Configuracoes from './pages/Configuracoes';
 import NotFound from './pages/NotFound';
 import { ThemeToggleFloat } from './components/ui/ThemeToggleFloat';
+import { Splash } from './components/Splash';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,6 +38,7 @@ const persister = createSyncStoragePersister({
 function App() {
   return (
     <ThemeProvider defaultTheme="dark" storageKey="findesk-theme">
+      <Splash />
       <ErrorBoundary>
         <PersistQueryClientProvider client={queryClient} persistOptions={{ persister }}>
         <AuthProvider>

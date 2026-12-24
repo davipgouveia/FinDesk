@@ -5,6 +5,7 @@ import { cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
 import packageJson from '../../../package.json';
 import { useNotificacoesLocais } from '../../hooks/useNotificacoesLocais';
+import { Logo, NomeApp } from '../Logo';
 
 const NAV = [
   { name: 'Hoje', href: '/hoje', icon: Sun },
@@ -24,7 +25,7 @@ export const AppLayout = () => {
       {/* Sidebar - desktop */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 z-50 w-64 border-r bg-card flex-col">
         <div className="flex h-16 items-center px-6 border-b">
-          <span className="text-lg font-bold tracking-tight">Rotina <span className="text-pink-500">a dois</span> 💛</span>
+          <span className="flex items-center gap-2.5"><Logo size={32} /><NomeApp className="text-lg" /></span>
         </div>
 
         <div className="flex-1 overflow-auto py-4">
@@ -65,8 +66,8 @@ export const AppLayout = () => {
       {/* Conteúdo */}
       <main className="flex-1 flex flex-col min-w-0 lg:pl-64">
         <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center border-b border-white/20 dark:border-white/10 bg-white/70 dark:bg-black/70 backdrop-blur-xl px-4 lg:px-6 shadow-sm">
-          <span className="text-lg font-bold tracking-tight lg:hidden">
-            Rotina <span className="text-pink-500">a dois</span> 💛
+          <span className="flex items-center gap-2 lg:hidden">
+            <Logo size={28} /><NomeApp className="text-lg" />
           </span>
           <h1 className="hidden text-xl font-semibold tracking-tight capitalize lg:block">
             {NAV.find((n) => location.pathname.startsWith(n.href))?.name ?? 'Hoje'}

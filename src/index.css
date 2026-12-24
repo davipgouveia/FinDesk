@@ -99,3 +99,28 @@
     @apply font-sans;
   }
 }
+
+/* Splash Feito a Dois */
+@keyframes splash-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  55% { transform: scale(1.08); opacity: 1; }
+  75% { transform: scale(0.97); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes splash-check {
+  from { stroke-dashoffset: 320; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes splash-nome {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.splash-logo { animation: splash-pop 0.7s ease-out both; }
+.splash-logo .logo-check {
+  stroke-dasharray: 320;
+  animation: splash-check 0.55s ease-out 0.45s both;
+}
+.splash-nome { animation: splash-nome 0.5s ease-out 0.75s both; }
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo, .splash-logo .logo-check, .splash-nome { animation: none; }
+}
