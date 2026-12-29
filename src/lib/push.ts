@@ -9,8 +9,15 @@ import { supabase } from './supabase';
  * VITE_VAPID_PUBLIC_KEY, se definida, tem prioridade (caminho manual).
  */
 const vapidDoEnv = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || '';
+// Chave PÚBLICA do par gerado no servidor (push_config) — não é segredo.
+// Embutida porque a Edge Function `api` responde sem CORS e o navegador
+// bloqueia o fetch de /vapid-publica (visto em 29/12/2026: tela de
+// Configurações caía em "sem-chave"). Se o par for regenerado no
+// servidor, atualizar aqui ou definir VITE_VAPID_PUBLIC_KEY.
+const VAPID_PUBLICA_SERVIDOR =
+  'BPjM2Z_AK3wD9UqMFX2n7toCrHl4mgsujeiVWuVtMd8g0R8LDUozpLutgLouv_9HJ4Br4kpsgRee1cFvBvC5fVU';
 const CACHE_CHAVE = 'hoje-vai:vapid-publica';
-let vapidCache = vapidDoEnv || localStorage.getItem(CACHE_CHAVE) || '';
+let vapidCache = vapidDoEnv || localStorage.getItem(CACHE_CHAVE) || VAPID_PUBLICA_SERVIDOR;
 
 export async function obterVapidPublica(): Promise<string> {
   if (vapidCache) return vapidCache;

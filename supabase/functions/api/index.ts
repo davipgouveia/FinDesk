@@ -52,10 +52,16 @@ const diaDaSemana = (dataIso: string) => {
   return new Date(y, m - 1, d).getDay();
 };
 
+// CORS: o app (outra origem) busca /vapid-publica no navegador.
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, content-type',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+};
 const json = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS },
   });
 const erro = (status: number, mensagem: string) => json({ erro: mensagem }, status);
 
@@ -122,6 +128,9 @@ function calcularStreak(tarefas: any[]) {
 }
 
 Deno.serve(async (req: Request) => {
+  if (req.method.toUpperCase() === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS });
+  }
   const url = new URL(req.url);
   // .../functions/v1/api/<rota> → rota = o que vem depois de /api
   const partes = url.pathname.split('/').filter(Boolean);
