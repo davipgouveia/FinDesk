@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  CalendarClock, Camera, Check, Clock, Heart, History, Pointer, Repeat, Star, Trash2, Users, X,
+  CalendarClock, Camera, Check, Clock, Heart, History, Pencil, Pointer, Repeat, RotateCcw,
+  Star, Trash2, Users, X,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { formatarData, hojeISO, rotuloRecorrencia } from '../lib/datas';
@@ -13,6 +14,7 @@ import { useGrupos } from '../hooks/useGrupos';
 import { useAlternarReacao, useCutucar, useReacoes } from '../hooks/useFase2';
 import { useAuth } from '../contexts/AuthContext';
 import { sileo as toast } from './ui/toast/toaster';
+import { Modal } from './ui/Modal';
 import type { Tarefa } from '../types';
 
 interface Props {
@@ -49,6 +51,12 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true, indic
   const [fotoUrl, setFotoUrl] = useState<string | null>(null);
   const [fotoAberta, setFotoAberta] = useState(false);
   const [enviandoFoto, setEnviandoFoto] = useState(false);
+  const [detalheAberto, setDetalheAberto] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const [confirmandoExcluir, setConfirmandoExcluir] = useState(false);
+  const [tituloEdit, setTituloEdit] = useState(tarefa.titulo);
+  const [dataEdit, setDataEdit] = useState(tarefa.data ?? '');
+  const [horaEdit, setHoraEdit] = useState(tarefa.hora?.slice(0, 5) ?? '');
   const fotoInputRef = useRef<HTMLInputElement>(null);
 
   const feita = !!tarefa.feito_em;
@@ -110,6 +118,34 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true, indic
     }
   };
 
+  const abrirDetalhe = () => {
+    setTituloEdit(tarefa.titulo);
+    setDataEdit(tarefa.data ?? '');
+    setHoraEdit(tarefa.hora?.slice(0, 5) ?? '');
+    setEditando(false);
+    setConfirmandoExcluir(false);
+    setDetalheAberto(true);
+  };
+
+  const salvarEdicao = () => {
+    const titulo = tituloEdit.trim();
+    if (!titulo) { toast.warning('O título não pode ficar vazio 💛'); return; }
+    atualizar.mutate(
+      { id: tarefa.id, patch: { titulo, data: dataEdit || null, hora: horaEdit || null } },
+      {
+        onSuccess: () => { setEditando(false); toast.success('Compromisso atualizado ✅'); },
+        onError: () => toast.error('Não consegui salvar. Tenta de novo?'),
+      },
+    );
+  };
+
+  const nomeConcluiu = tarefa.concluida_por
+    ? grupo?.membros.find((m) => m.usuario_id === tarefa.concluida_por)?.nome_exibicao
+      ?? (tarefa.concluida_por === user?.id ? 'você' : undefined)
+    : undefined;
+  const dataHora = (iso: string) =>
+    new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
   return (
     <div
       data-flip={tarefa.id}
@@ -136,7 +172,12 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true, indic
           <Check key={String(feita)} className={cn('h-4 w-4', feita && 'check-desenha')} strokeWidth={3} />
         </button>
 
-        <div className="min-w-0 flex-1">
+        <button
+          type="button"
+          onClick={abrirDetalhe}
+          aria-label={`Ver detalhes de ${tarefa.titulo}`}
+          className="min-w-0 flex-1 text-left"
+        >
           <p className="line-clamp-2 text-sm font-medium sm:truncate">
             <span className="titulo-riscado" data-feita={feita}>{tarefa.titulo}</span>
           </p>
@@ -170,7 +211,7 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true, indic
             {tarefa.urgente && <span className="text-red-500">urgente</span>}
             {tarefa.importante && <span className="text-sky-500">importante</span>}
           </div>
-        </div>
+        </button>
 
         {fotoUrl && (
           <button
@@ -304,6 +345,229 @@ export function TarefaItem({ tarefa, totalPrioridades, mostrarData = true, indic
           ))}
         </div>
       )}
+
+      <Modal isOpen={detalheAberto} onClose={() => setDetalheAberto(false)} title="Compromisso">
+        <div className="space-y-4">
+          {fotoUrl && (
+            <button type="button" onClick={() => setFotoAberta(true)} className="block w-full" aria-label="Ampliar foto">
+              <img src={fotoUrl} alt={tarefa.titulo} className="max-h-56 w-full rounded-2xl object-cover" />
+            </button>
+          )}
+
+          {!editando ? (
+            <>
+              <div>
+                <p className={cn('text-base font-semibold leading-snug', feita && 'line-through opacity-70')}>
+                  {tarefa.titulo}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {feita
+                    ? `Concluída${nomeConcluiu ? ` por ${nomeConcluiu}` : ''}${tarefa.feito_em ? ` em ${dataHora(tarefa.feito_em)}` : ''}`
+                    : atrasada ? 'Atrasada — bora resolver hoje? 💛' : 'Pendente'}
+                </p>
+              </div>
+
+              <dl className="grid grid-cols-2 gap-2 text-sm">
+                <div className="rounded-xl bg-secondary/60 px-3 py-2">
+                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Data</dt>
+                  <dd className="font-medium">{formatarData(tarefa.data)}{tarefa.hora ? ` · ${tarefa.hora.slice(0, 5)}` : ''}</dd>
+                </div>
+                <div className="rounded-xl bg-secondary/60 px-3 py-2">
+                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Onde</dt>
+                  <dd className="font-medium">{grupo ? grupo.nome : 'Pessoal'}</dd>
+                </div>
+                {recorrencia && (
+                  <div className="rounded-xl bg-secondary/60 px-3 py-2">
+                    <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Repete</dt>
+                    <dd className="font-medium">{recorrencia}</dd>
+                  </div>
+                )}
+                {(tarefa.adiamentos ?? 0) > 0 && (
+                  <div className="rounded-xl bg-secondary/60 px-3 py-2">
+                    <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Adiada</dt>
+                    <dd className="font-medium">{tarefa.adiamentos}×</dd>
+                  </div>
+                )}
+                {autor && tarefa.dono_id !== user?.id && (
+                  <div className="rounded-xl bg-secondary/60 px-3 py-2">
+                    <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Criada por</dt>
+                    <dd className="font-medium">{autor.nome_exibicao}</dd>
+                  </div>
+                )}
+                <div className="rounded-xl bg-secondary/60 px-3 py-2">
+                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Criada em</dt>
+                  <dd className="font-medium">{dataHora(tarefa.created_at)}</dd>
+                </div>
+              </dl>
+
+              {(tarefa.prioridade || tarefa.urgente || tarefa.importante) && (
+                <div className="flex flex-wrap gap-1.5 text-xs">
+                  {tarefa.prioridade && <span className="rounded-full bg-amber-400/20 px-2.5 py-1 font-medium text-amber-600 dark:text-amber-300">⭐ prioridade</span>}
+                  {tarefa.urgente && <span className="rounded-full bg-red-500/15 px-2.5 py-1 font-medium text-red-500">urgente</span>}
+                  {tarefa.importante && <span className="rounded-full bg-sky-500/15 px-2.5 py-1 font-medium text-sky-500">importante</span>}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => { setDetalheAberto(false); feita ? reabrir.mutate(tarefa) : concluir.mutate(tarefa); }}
+                  className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-marca px-4 text-sm font-semibold text-white"
+                >
+                  {feita ? <><RotateCcw className="h-4 w-4" /> Reabrir</> : <><Check className="h-4 w-4" strokeWidth={3} /> Concluir</>}
+                </button>
+
+                {!feita && (
+                  <div className="grid grid-cols-3 gap-2">
+                    {([
+                      ['mais1h', 'Adiar +1h'],
+                      ['amanha', 'Amanhã'],
+                      ['segunda', 'Segunda'],
+                    ] as [DestinoAdiar, string][]).map(([destino, rotulo]) => (
+                      <button
+                        key={destino}
+                        type="button"
+                        onClick={() => { setDetalheAberto(false); adiarPara(destino); }}
+                        className="press flex min-h-11 items-center justify-center gap-1 rounded-xl bg-secondary px-2 text-xs font-medium"
+                      >
+                        <CalendarClock className="h-3.5 w-3.5" /> {rotulo}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setEditando(true)} className="press flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-secondary px-2 text-xs font-medium">
+                    <Pencil className="h-3.5 w-3.5" /> Editar
+                  </button>
+                  {!feita && (
+                    <button
+                      type="button"
+                      onClick={alternarPrioridade}
+                      className={cn('press flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-secondary px-2 text-xs font-medium', tarefa.prioridade && 'text-amber-500')}
+                    >
+                      <Star className="h-3.5 w-3.5" fill={tarefa.prioridade ? 'currentColor' : 'none'} />
+                      {tarefa.prioridade ? 'Tirar prioridade' : 'Priorizar'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={enviandoFoto}
+                    onClick={() => fotoInputRef.current?.click()}
+                    className={cn('press flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-secondary px-2 text-xs font-medium', enviandoFoto && 'animate-pulse')}
+                  >
+                    <Camera className="h-3.5 w-3.5" /> {tarefa.foto_path ? 'Trocar foto' : 'Anexar foto'}
+                  </button>
+                  {!feita && tarefa.grupo_id && outrosNoGrupo.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={cutucar.isPending}
+                      onClick={() => cutucar.mutate(tarefa.id, {
+                        onSuccess: () => toast.success('Cutucada enviada 👀'),
+                        onError: (e) => toast.warning(e instanceof Error ? e.message : 'Não deu pra cutucar agora.'),
+                      })}
+                      className="press flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-secondary px-2 text-xs font-medium"
+                    >
+                      <Pointer className="h-3.5 w-3.5" /> Cutucar grupo
+                    </button>
+                  )}
+                  {feita && tarefa.grupo_id && (
+                    <button
+                      type="button"
+                      onClick={() => alternarReacao.mutate(
+                        { tarefaId: tarefa.id, minha: minhaReacao },
+                        { onError: () => toast.error('Não consegui reagir agora.') },
+                      )}
+                      className={cn('press flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-secondary px-2 text-xs font-medium', minhaReacao && 'text-pink-500')}
+                    >
+                      <Heart className="h-3.5 w-3.5" fill={minhaReacao ? 'currentColor' : 'none'} />
+                      {minhaReacao ? 'Tirar coração' : 'Reagir ❤️'}{reacoesDaTarefa.length > 0 ? ` (${reacoesDaTarefa.length})` : ''}
+                    </button>
+                  )}
+                </div>
+
+                {podeExcluir && (
+                  confirmandoExcluir ? (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => { setDetalheAberto(false); sairE(() => excluir.mutate(tarefa)); }}
+                        className="press flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-destructive px-2 text-xs font-semibold text-white"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Excluir mesmo
+                      </button>
+                      <button type="button" onClick={() => setConfirmandoExcluir(false)} className="press min-h-11 flex-1 rounded-xl bg-secondary px-2 text-xs font-medium">
+                        Voltar
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmandoExcluir(true)}
+                      className="press flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-medium text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Excluir compromisso
+                    </button>
+                  )
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="space-y-3">
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-muted-foreground">Título</span>
+                <input
+                  value={tituloEdit}
+                  onChange={(e) => setTituloEdit(e.target.value)}
+                  className="min-h-11 w-full rounded-xl bg-secondary px-3 text-sm outline-none focus:ring-2 focus:ring-amber-400/60"
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="block">
+                  <span className="mb-1 block text-xs font-medium text-muted-foreground">Data</span>
+                  <input
+                    type="date"
+                    value={dataEdit}
+                    onChange={(e) => setDataEdit(e.target.value)}
+                    className="min-h-11 w-full rounded-xl bg-secondary px-3 text-sm outline-none focus:ring-2 focus:ring-amber-400/60"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-xs font-medium text-muted-foreground">Hora</span>
+                  <input
+                    type="time"
+                    value={horaEdit}
+                    onChange={(e) => setHoraEdit(e.target.value)}
+                    className="min-h-11 w-full rounded-xl bg-secondary px-3 text-sm outline-none focus:ring-2 focus:ring-amber-400/60"
+                  />
+                </label>
+              </div>
+              {(dataEdit || horaEdit) && (
+                <button
+                  type="button"
+                  onClick={() => { setDataEdit(''); setHoraEdit(''); }}
+                  className="text-xs font-medium text-muted-foreground underline"
+                >
+                  Tirar data e hora
+                </button>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={salvarEdicao}
+                  disabled={atualizar.isPending}
+                  className="press flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-marca px-4 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  <Check className="h-4 w-4" strokeWidth={3} /> Salvar
+                </button>
+                <button type="button" onClick={() => setEditando(false)} className="press min-h-12 flex-1 rounded-2xl bg-secondary px-4 text-sm font-medium">
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </Modal>
 
       {fotoAberta && fotoUrl && (
         <div
