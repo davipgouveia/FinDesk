@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { Button } from './Button';
 
@@ -38,11 +39,13 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' 
 
   if (!montado) return null;
 
-  return (
+  // Portal pro body: sem isso, ancestral com transform/backdrop-filter (cards
+  // da lista) prende o fixed e o popup fica translúcido atrás dos itens.
+  return createPortal(
     <>
       <div
         onClick={onClose}
-        className={`fixed inset-0 z-[100] bg-black/20 dark:bg-black/40 backdrop-blur-md ${
+        className={`fixed inset-0 z-[100] bg-black/50 dark:bg-black/70 backdrop-blur-sm ${
           saindo ? 'anim-fade-saindo' : 'anim-fade'
         }`}
       />
@@ -51,11 +54,11 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' 
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className={`w-[95%] sm:w-full ${maxWidth} bg-popover/85 backdrop-blur-2xl text-card-foreground rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/30 border border-border/60 pointer-events-auto flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden ${
+          className={`w-[95%] sm:w-full ${maxWidth} bg-popover text-card-foreground rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/30 border border-border/60 pointer-events-auto flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden ${
             saindo ? 'anim-sobe-saindo' : 'anim-sobe'
           }`}
         >
-          <div className="flex items-center justify-between px-4 py-4 sm:px-6 sm:py-5 border-b border-white/20 dark:border-white/5 shrink-0 bg-white/30 dark:bg-black/20">
+          <div className="flex items-center justify-between px-4 py-4 sm:px-6 sm:py-5 border-b border-border/60 shrink-0">
             {title && <h2 className="text-lg sm:text-xl font-semibold tracking-tight">{title}</h2>}
             <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 sm:h-8 sm:w-8 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 ml-auto flex items-center justify-center">
               <X className="h-4 w-4" />
@@ -66,6 +69,7 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' 
           </div>
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }
