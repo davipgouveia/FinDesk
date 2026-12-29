@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BellRing, Check, Flame, Pencil, Pin, Pointer } from 'lucide-react';
+import { Bell, BellOff, BellRing, Check, Flame, Pencil, Pin, Pointer } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useGrupos } from '../hooks/useGrupos';
 import { useTarefas } from '../hooks/useTarefas';
@@ -204,5 +205,45 @@ export function CardAtivarPush() {
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Atalho no topo da tela Hoje: sino pra ativar as notificações sem
+ *  precisar caçar nas Configurações. Some quando já está ativado. */
+export function AtalhoNotificacoes() {
+  const [estado, setEstado] = useState<EstadoPush | null>(null);
+  useEffect(() => { void estadoPush().then(setEstado); }, []);
+
+  if (estado !== 'desativado' && estado !== 'negado') return null;
+  const negado = estado === 'negado';
+  const cls =
+    'press relative flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/10 px-3 text-xs font-medium text-amber-600 dark:text-amber-300';
+
+  if (negado) {
+    return (
+      <Link to="/configuracoes" className={cls} aria-label="Notificações bloqueadas — ver como liberar">
+        <BellOff className="h-4 w-4" /> Notificações bloqueadas
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={cls}
+      aria-label="Ativar notificações"
+      onClick={async () => {
+        try {
+          await ativarPush();
+          setEstado('ativado');
+          toast.success('Notificações ativadas 🔔');
+        } catch (e) {
+          void estadoPush().then(setEstado);
+          toast.warning(e instanceof Error ? e.message : 'Não deu pra ativar agora.');
+        }
+      }}
+    >
+      <Bell className="h-4 w-4" /> Ativar notificações
+      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-red-500" aria-hidden />
+    </button>
   );
 }

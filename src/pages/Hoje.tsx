@@ -4,7 +4,7 @@ import { useTarefas } from '../hooks/useTarefas';
 import { useGrupos } from '../hooks/useGrupos';
 import { useAuth } from '../contexts/AuthContext';
 import { CapturaRapida } from '../components/CapturaRapida';
-import { AvisosCutucadas, CardAtivarPush, MuralGrupo, StreakBadge } from '../components/Fase2Cards';
+import { AtalhoNotificacoes, AvisosCutucadas, CardAtivarPush, MuralGrupo, StreakBadge } from '../components/Fase2Cards';
 import { TarefaItem } from '../components/TarefaItem';
 import { hojeISO } from '../lib/datas';
 import { useFlip } from '../hooks/useFlip';
@@ -56,7 +56,10 @@ export default function Hoje() {
   return (
     <div ref={listaRef} className="mx-auto grid max-w-2xl gap-7 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start xl:gap-10">
       <div className="order-1 xl:col-span-2">
-        <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight lg:text-4xl">Hoje</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="font-serif text-[30px] font-medium leading-tight tracking-tight lg:text-4xl">Hoje</h1>
+          <AtalhoNotificacoes />
+        </div>
         <p className="text-sm text-muted-foreground">
           {grupos.totalPendentesHoje === 0
             ? 'Nada pendente. Dia limpo 💛'
