@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Bell, BellOff, BellRing, Copy, KeyRound, LogOut, PlugZap } from 'lucide-react';
+import { Bell, BellOff, BellRing, Copy, KeyRound, LogOut, PlugZap, Send } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { ativarPush, desativarPush, estadoPush, type EstadoPush } from '../lib/push';
+import { ativarPush, desativarPush, enviarPushTeste, estadoPush, type EstadoPush } from '../lib/push';
 import { gerarToken, listarTokens, revogarToken, type ApiToken } from '../lib/apiToken';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
@@ -66,6 +66,22 @@ export default function Configuracoes() {
     }
   };
 
+  const testar = async () => {
+    setMexendo(true);
+    try {
+      const enviados = await enviarPushTeste();
+      toast.success(
+        enviados === 1
+          ? 'Teste enviado 🔔 Deve apitar aí em segundos.'
+          : `Teste enviado pra ${enviados} aparelhos 🔔`,
+      );
+    } catch (e) {
+      toast.warning(e instanceof Error ? e.message : 'Não deu pra enviar o teste agora.');
+    } finally {
+      setMexendo(false);
+    }
+  };
+
   const desativar = async () => {
     setMexendo(true);
     try {
@@ -105,9 +121,14 @@ export default function Configuracoes() {
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <BellRing className="h-4 w-4 text-emerald-500" /> Ativado neste aparelho 🔔
               </p>
-              <Button variant="outline" className="min-h-11" disabled={mexendo} onClick={desativar}>
-                <BellOff className="mr-2 h-4 w-4" /> Desativar neste aparelho
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button className="min-h-11" disabled={mexendo} onClick={testar}>
+                  <Send className="mr-2 h-4 w-4" /> Enviar notificação de teste
+                </Button>
+                <Button variant="outline" className="min-h-11" disabled={mexendo} onClick={desativar}>
+                  <BellOff className="mr-2 h-4 w-4" /> Desativar neste aparelho
+                </Button>
+              </div>
             </>
           )}
           {estado === 'desativado' && (

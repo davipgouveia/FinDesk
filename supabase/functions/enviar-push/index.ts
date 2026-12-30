@@ -6,6 +6,7 @@
 //  - { tipo: 'resumo' }     → resumo da manhã por usuário. Cron: 07:00 BRT.
 //  - { tipo: 'cutucada', ids: [...] } → push pra quem foi cutucado.
 //  - { tipo: 'reacao',   ids: [...] } → push pra quem concluiu a tarefa.
+//  - { tipo: 'teste' }    → push de teste pros aparelhos do próprio usuário.
 //
 // Autorização:
 //  - lembretes/resumo: header `x-cron-secret` == secret PUSH_CRON_SECRET
@@ -196,9 +197,21 @@ async function evento(tipo: string, ids: string[], usuarioId: string): Promise<n
   return total;
 }
 
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
 Deno.serve(async (req) => {
+  if (req.method.toUpperCase() === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS });
+  }
   const json = (obj: object, status = 200) =>
-    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+    new Response(JSON.stringify(obj), {
+      status,
+      headers: { 'Content-Type': 'application/json', ...CORS },
+    });
   try {
     const config = await carregarConfig();
     if (!config) return json({ erro: 'push ainda não configurado no servidor' }, 503);
@@ -213,10 +226,20 @@ Deno.serve(async (req) => {
       return json({ ok: true, tipo, enviados });
     }
 
-    if (tipo === 'cutucada' || tipo === 'reacao') {
+    if (tipo === 'cutucada' || tipo === 'reacao' || tipo === 'teste') {
       const token = (req.headers.get('Authorization') || '').replace('Bearer ', '');
       const { data: userData } = await supabase.auth.getUser(token);
       if (!userData?.user) return json({ erro: 'não autorizado' }, 401);
+      if (tipo === 'teste') {
+        // Só pros aparelhos do próprio usuário logado.
+        const enviados = await enviarPara([userData.user.id], {
+          titulo: '🔔 Notificação de teste',
+          corpo: 'Funcionou! O Hoje Vai consegue te avisar mesmo com o app fechado 💛',
+          url: '/hoje',
+          tag: 'teste-push',
+        });
+        return json({ ok: true, tipo, enviados });
+      }
       const enviados = await evento(tipo, Array.isArray(ids) ? ids : [], userData.user.id);
       return json({ ok: true, tipo, enviados });
     }

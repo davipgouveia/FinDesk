@@ -112,3 +112,16 @@ export async function avisarPushEvento(
     /* push é bônus; o registro no banco já garante o aviso no app */
   }
 }
+
+/** Manda um push de teste pros aparelhos do próprio usuário (prova real). */
+export async function enviarPushTeste(): Promise<number> {
+  const { data, error } = await supabase.functions.invoke('enviar-push', {
+    body: { tipo: 'teste' },
+  });
+  if (error) throw new Error('Não consegui pedir o teste pro servidor.');
+  const enviados = (data as { enviados?: number } | null)?.enviados ?? 0;
+  if (!enviados) {
+    throw new Error('Nenhum aparelho inscrito pra receber — ativa as notificações primeiro.');
+  }
+  return enviados;
+}
