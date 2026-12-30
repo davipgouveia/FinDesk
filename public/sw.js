@@ -8,7 +8,7 @@
    quando o controlador troca, então a atualização entra sozinha.
    Web Push: recebe da Edge Function `enviar-push` (VAPID) e o clique
    abre/foca o app na tela da tarefa. */
-const CACHE = 'hoje-vai-v4';
+const CACHE = 'hoje-vai-v5';
 const SHELL = [
   '/',
   '/manifest.json',
@@ -17,6 +17,7 @@ const SHELL = [
   '/icon-512.png',
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
+  '/badge-192.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -107,7 +108,7 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(titulo, {
       body: dados.corpo || 'Um passo de cada vez.',
       icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      badge: '/badge-192.png',
       tag: dados.tag || 'hoje-vai',
       data: { url: dados.url || '/hoje' },
     }),
